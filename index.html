@@ -142,15 +142,30 @@
               <select id="cust-duration-select" required class="w-full px-2.5 py-2 text-xs rounded-xl border border-slate-200 bg-white"></select>
             </div>
             <div class="sm:col-span-3 flex items-center justify-between pt-1 border-t border-slate-200/70 text-xs">
-              <span class="text-slate-500 font-medium">Price per Service</span>
-              <span id="cust-service-price" class="font-bold text-slate-900 tabular-nums">₱0.00</span>
-            </div>
+            <span class="text-slate-500 font-medium">Price per Service</span>
+            <span id="cust-service-price" class="font-bold text-slate-900 tabular-nums">₱0.00</span>
           </div>
         </div>
-          <div id="cust-services-list" class="border border-slate-200 rounded-xl divide-y divide-slate-100 bg-slate-50/40"></div>
-        </div>
 
-        <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-100">
+        <!-- Live Customer Booking Summary -->
+        <div id="cust-summary-card" class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-1.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-700">Appointment Summary</span>
+            <span id="cust-sum-status" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">RESERVED</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-[11px] text-slate-600 tabular-nums">
+            <div>Client: <strong id="cust-sum-name" class="text-slate-900">—</strong></div>
+            <div>Contact: <strong id="cust-sum-contact" class="text-slate-900">—</strong></div>
+            <div>Channel: <strong id="cust-sum-channel" class="text-slate-900">FACEBOOK</strong></div>
+            <div>Payment: <strong id="cust-sum-payment" class="text-slate-900">Pending / Blank</strong></div>
+            <div>Loyalty Perk: <strong id="cust-sum-loyalty" class="text-slate-900">None</strong></div>
+            <div>Therapist: <strong id="cust-sum-therapist" class="text-slate-900">—</strong></div>
+            <div class="sm:col-span-2">Schedule: <strong id="cust-sum-schedule" class="text-slate-900">—</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-100">
           <div id="cust-booking-status" class="text-xs text-emerald-700 font-medium"></div>
           <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
             Confirm Booking
@@ -1027,9 +1042,41 @@
           totalEl.textContent = loyaltyAvailed
             ? `Total: ${peso(netTotal)} (-₱550 Perk)`
             : `Total: ${peso(netTotal)}`;
+
+          const nameVal = (document.getElementById('cust-name')?.value || '').trim() || '—';
+          const contactVal = (document.getElementById('cust-contact')?.value || '').trim() || '—';
+          const channelVal = document.getElementById('cust-channel')?.value || 'FACEBOOK';
+          const statusVal = document.getElementById('cust-status')?.value || 'RESERVED';
+          const paymentVal = document.getElementById('cust-payment')?.value || 'Pending / Blank';
+          const loyaltyVal = loyaltyAvailed ? 'AVAILED (-₱550)' : 'None';
+          const empId = custTherapistSel?.value || '';
+          const emp = state.employees.find((e) => e.id === empId);
+          const slotObj = slots.find((s) => s.value === slotSelect.value);
+          const schedVal = `${dateInput.value || '—'} • ${slotObj ? slotObj.label : slotSelect.value}`;
+
+          const setText = (id, text) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text;
+          };
+          setText('cust-sum-name', nameVal);
+          setText('cust-sum-contact', contactVal);
+          setText('cust-sum-channel', channelVal);
+          setText('cust-sum-status', statusVal);
+          setText('cust-sum-payment', paymentVal);
+          setText('cust-sum-loyalty', loyaltyVal);
+          setText('cust-sum-therapist', emp ? `${emp.name} (${emp.role})` : 'Any Therapist');
+          setText('cust-sum-schedule', schedVal);
         };
 
         const loyaltySelect = document.getElementById('cust-loyalty');
+        const liveFields = ['cust-name', 'cust-contact', 'cust-channel', 'cust-status', 'cust-payment', 'cust-date', 'cust-timeslot', 'cust-therapist'];
+        liveFields.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.oninput = syncDurationsAndPrice;
+            el.onchange = syncDurationsAndPrice;
+          }
+        });
         if (loyaltySelect) loyaltySelect.onchange = syncDurationsAndPrice;
         srvSelect.onchange = syncDurationsAndPrice;
         durSelect.onchange = syncDurationsAndPrice;
