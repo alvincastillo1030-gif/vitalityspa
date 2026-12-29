@@ -966,9 +966,9 @@
 
       function getCustomerTimeSlots() {
         const slots = [];
-        for (let hour = 8; hour <= 21; hour++) {
+        for (let hour = 14; hour <= 21; hour++) {
           const startMins = hour * 60;
-          const endMins = startMins + 75; // 1 hr + 15m buffer
+          const endMins = Math.min(startMins + 75, 23 * 60); // 1 hr + 15m buffer, capped at 11:00 PM
           const fmt = (mins) => {
             const h24 = Math.floor(mins / 60) % 24;
             const m = mins % 60;
