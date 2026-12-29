@@ -877,6 +877,18 @@
         return +(row[1] + row[2]).toFixed(2);
       }
 
+      function getSSSBracketInfo(basePay) {
+        const base = Math.max(0, Number(basePay) || 0);
+        if (base <= 0) return { label: 'None', eeTotal: 0, erEC: 0 };
+        const row = SSS_2025_TABLE.find(([maxComp]) => base <= maxComp) || SSS_2025_TABLE[SSS_2025_TABLE.length - 1];
+        const maxComp = row[0];
+        const eeSS = row[1];
+        const eeMPF = row[2];
+        const erEC = row[3];
+        const label = Number.isFinite(maxComp) ? `≤ ₱${maxComp.toLocaleString('en-PH')}` : '₱34,750+';
+        return { label, eeSS, eeMPF, eeTotal: +(eeSS + eeMPF).toFixed(2), erEC };
+      }
+
       function computePhilHealth(basePay) {
         const base = Math.max(0, Number(basePay) || 0);
         return +(base * 0.025).toFixed(2);
@@ -919,6 +931,7 @@
 
         const grossPay = +(basePay + otPay + allowance + syncedComm + adjTotal).toFixed(2);
         const sss = computeSSS(basePay);
+        const sssBracket = getSSSBracketInfo(basePay);
         const philHealth = computePhilHealth(basePay);
         const pagIbig = computePagIbig(basePay);
         const statutoryTotal = +(sss + philHealth + pagIbig).toFixed(2);
@@ -940,6 +953,7 @@
           adjTotal,
           grossPay,
           sss,
+          sssBracket,
           philHealth,
           pagIbig,
           statutoryTotal,
@@ -1279,8 +1293,14 @@
                 <div class="bg-white p-2 rounded-lg border border-slate-200/70">Base: <strong>${peso(p.basePay)}</strong></div>
                 <div class="bg-white p-2 rounded-lg border border-slate-200/70">OT (${p.att.otHours || 0}h): <strong>${peso(p.otPay)}</strong></div>
                 <div class="bg-white p-2 rounded-lg border border-slate-200/70">Comm (5%): <strong class="text-indigo-600">${peso(p.syncedComm)}</strong></div>
-                <div class="bg-white p-2 rounded-lg border border-slate-200/70">Statutory/Tax (SSS 2025, PH 2.5%, HDMF ₱200): <strong class="text-rose-600">-${peso(p.statutoryTotal + p.withholdingTax)}</strong></div>
+                <div class="bg-white p-2 rounded-lg border border-slate-200/70">Statutory/Tax: <strong class="text-rose-600">-${peso(p.statutoryTotal + p.withholdingTax)}</strong></div>
                 <div class="bg-emerald-50 p-2 rounded-lg border border-emerald-200">Net Pay: <strong class="text-emerald-700">${peso(p.netPay)}</strong></div>
+              </div>
+              <div class="flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-slate-600 tabular-nums pt-0.5">
+                <span>SSS (2025 ${escapeHtml(p.sssBracket.label)}): <strong class="text-slate-900">-${peso(p.sss)}</strong></span>
+                <span>PhilHealth (2.5%): <strong class="text-slate-900">-${peso(p.philHealth)}</strong></span>
+                <span>Pag-IBIG: <strong class="text-slate-900">-${peso(p.pagIbig)}</strong></span>
+                <span>Tax: <strong class="text-slate-900">-${peso(p.withholdingTax)}</strong></span>
               </div>
             </div>
           `;
@@ -1632,7 +1652,7 @@
               <div>Commission (5%): <strong>${peso(p.syncedComm)}</strong></div>
               <div>Allowance: <strong>${peso(p.allowance)}</strong></div>
               <div>Adjustments: <strong>${peso(p.adjTotal)}</strong></div>
-              <div>SSS (Cir. 2024-006): <strong>-${peso(p.sss)}</strong></div>
+              <div>SSS (Cir. 2024-006, ${escapeHtml(p.sssBracket.label)}): <strong>-${peso(p.sss)}</strong></div>
               <div>PhilHealth (2.5%): <strong>-${peso(p.philHealth)}</strong></div>
               <div>Pag-IBIG (₱200): <strong>-${peso(p.pagIbig)}</strong></div>
               <div>Withholding Tax: <strong>-${peso(p.withholdingTax)}</strong></div>
