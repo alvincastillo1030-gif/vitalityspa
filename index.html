@@ -173,7 +173,7 @@
         </div>
       </form>
 
-      <div class="px-5 py-4 border-t border-slate-100 bg-slate-50/70">
+      <div id="cust-appointments-section" class="hidden px-5 py-4 border-t border-slate-100 bg-slate-50/70">
         <h3 class="text-xs font-bold text-slate-700 mb-2">Your Scheduled Appointments</h3>
         <div id="cust-appointments-list" class="space-y-2 text-xs"></div>
       </div>
@@ -757,6 +757,7 @@
 
       let state = loadState();
       const standaloneApp = getStandaloneAppMode();
+      const hasAdminLink = hasAdminUrlFlag() || standaloneApp === 'payroll' || standaloneApp === 'booking';
       let viewMode = standaloneApp || (hasAdminUrlFlag() ? 'split' : 'customer');
 
       let syncChannel = null;
@@ -915,12 +916,15 @@
           standalonePill.textContent = standaloneApp === 'customer' ? 'Customer Booking' : standaloneApp === 'payroll' ? 'Admin Payroll' : 'Booking System';
           standalonePill.classList.remove('hidden');
           modeSwitcher.classList.add('hidden');
-        } else {
+        } else if (hasAdminLink) {
           standalonePill.classList.add('hidden');
           modeSwitcher.classList.remove('hidden');
+        } else {
+          standalonePill.classList.add('hidden');
+          modeSwitcher.classList.add('hidden');
         }
 
-        const isCustomerView = viewMode === 'customer';
+        const isCustomerView = viewMode === 'customer' || !hasAdminLink;
         btnOpenTabs.classList.toggle('hidden', isCustomerView);
         btnAdminToggle.classList.toggle('hidden', isCustomerView);
         btnAdminToggle.textContent = unlocked ? 'Lock Admin' : 'Admin Lock';
@@ -932,11 +936,11 @@
           }`;
         });
 
-        secCustomer.classList.toggle('hidden', viewMode !== 'customer');
-        secBooking.classList.toggle('hidden', !(viewMode === 'booking' || viewMode === 'split'));
-        secPayroll.classList.toggle('hidden', !(viewMode === 'payroll' || viewMode === 'split'));
+        secCustomer.classList.toggle('hidden', !isCustomerView);
+        secBooking.classList.toggle('hidden', isCustomerView || !(viewMode === 'booking' || viewMode === 'split'));
+        secPayroll.classList.toggle('hidden', isCustomerView || !(viewMode === 'payroll' || viewMode === 'split'));
 
-        workspace.className = viewMode === 'split'
+        workspace.className = (!isCustomerView && viewMode === 'split')
           ? 'max-w-7xl w-full mx-auto px-4 py-5 grid grid-cols-1 xl:grid-cols-2 gap-5 flex-1'
           : 'max-w-7xl w-full mx-auto px-4 py-5 grid grid-cols-1 gap-5 flex-1';
 
@@ -993,6 +997,7 @@
 
         const srvSelect = document.getElementById('cust-service-select');
         const durSelect = document.getElementById('cust-duration-select');
+        const custTherapistSel = document.getElementById('cust-therapist');
         const priceEl = document.getElementById('cust-service-price');
         const totalEl = document.getElementById('cust-total-price');
 
