@@ -55,12 +55,12 @@
 
   <!-- Main Workspace -->
   <main id="workspace" class="max-w-7xl w-full mx-auto px-4 py-5 grid grid-cols-1 gap-5 flex-1">
-    <!-- CUSTOMER TAB: Clean Booking View (Date/Time, Services & Price Only) -->
+    <!-- CUSTOMER TAB: Clean Booking View -->
     <section id="app-customer" class="hidden max-w-2xl w-full mx-auto bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
         <div>
           <h2 class="text-sm sm:text-base font-bold text-slate-900">Book an Appointment</h2>
-          <p class="text-xs text-slate-500">Choose your preferred date, time, and spa services.</p>
+          <p class="text-xs text-slate-500">Choose your preferred date, time, and spa services (2:00 PM – 11:00 PM).</p>
         </div>
         <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Customer View</span>
       </div>
@@ -142,8 +142,9 @@
               <select id="cust-duration-select" required class="w-full px-2.5 py-2 text-xs rounded-xl border border-slate-200 bg-white"></select>
             </div>
             <div class="sm:col-span-3 flex items-center justify-between pt-1 border-t border-slate-200/70 text-xs">
-            <span class="text-slate-500 font-medium">Price per Service</span>
-            <span id="cust-service-price" class="font-bold text-slate-900 tabular-nums">₱0.00</span>
+              <span class="text-slate-500 font-medium">Price per Service</span>
+              <span id="cust-service-price" class="font-bold text-slate-900 tabular-nums">₱0.00</span>
+            </div>
           </div>
         </div>
 
@@ -163,9 +164,8 @@
             <div class="sm:col-span-2">Schedule: <strong id="cust-sum-schedule" class="text-slate-900">—</strong></div>
           </div>
         </div>
-      </div>
 
-      <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-100">
+        <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-100">
           <div id="cust-booking-status" class="text-xs text-emerald-700 font-medium"></div>
           <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
             Confirm Booking
@@ -179,7 +179,7 @@
       </div>
     </section>
 
-    <!-- APP 1: Booking System (Customer Visible) -->
+    <!-- APP 1: Booking System -->
     <section id="app-booking" class="bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -315,12 +315,12 @@
       </div>
     </section>
 
-    <!-- APP 2: Employee Records & PH Payroll (Admin Gated) -->
+    <!-- APP 2: Employee Records & PH Payroll -->
     <section id="app-payroll" class="bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-sm sm:text-base font-bold text-slate-900">Employee Records &amp; PH Payroll</h2>
-          <p class="text-xs text-slate-500">SSS, PhilHealth, Pag-IBIG, TRAIN withholding tax, LWP/LWOP absences, OT &amp; 5% commission.</p>
+          <p class="text-xs text-slate-500">SSS (2025 table), PhilHealth (2.5%), Pag-IBIG (₱200), TRAIN tax, LWP/LWOP, OT &amp; 5% commission.</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <select id="active-period-select" class="px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50"></select>
@@ -329,12 +329,12 @@
         </div>
       </div>
 
-      <!-- Admin Lock Overlay for Google Sites -->
+      <!-- Admin Lock Overlay -->
       <div id="payroll-admin-gate" class="hidden p-8 text-center space-y-3 bg-slate-50/90 border-b border-slate-200">
         <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-amber-100 text-amber-800 font-bold text-sm">🔒</div>
         <h3 class="text-sm font-bold text-slate-900">Admin Access Required</h3>
         <p class="text-xs text-slate-600 max-w-md mx-auto">
-          Employee Records &amp; PH Payroll are restricted to authorized admins. On Google Sites, keep the Payroll embed on an admin-only page or unlock with the Admin PIN.
+          Employee Records &amp; PH Payroll are restricted to authorized admins. Unlock with the Admin PIN.
         </p>
         <form id="admin-pin-form" class="flex items-center justify-center gap-2 max-w-xs mx-auto pt-1">
           <input id="admin-pin-input" type="password" inputmode="numeric" required placeholder="Enter Admin PIN" class="px-3 py-1.5 text-xs rounded-xl border border-slate-300 bg-white w-36" />
@@ -463,83 +463,24 @@
       const PAGIBIG_FIXED_DEDUCTION = 200;
       const SSS_TABLE_VERSION = '2025-CIR-2024-006';
 
-      // SSS Circular No. 2024-006 (Effective January 2025) employee contribution brackets
-      // Format: [maxCompensation, eeRegularSS, eeMPF, erEC]
+      // SSS Circular No. 2024-006 (Effective January 2025): [maxComp, eeRegularSS, eeMPF, erEC]
       const SSS_2025_TABLE = [
-        [5249.99, 250, 0, 10],
-        [5749.99, 275, 0, 10],
-        [6249.99, 300, 0, 10],
-        [6749.99, 325, 0, 10],
-        [7249.99, 350, 0, 10],
-        [7749.99, 375, 0, 10],
-        [8249.99, 400, 0, 10],
-        [8749.99, 425, 0, 10],
-        [9249.99, 450, 0, 10],
-        [9749.99, 475, 0, 10],
-        [10249.99, 500, 0, 10],
-        [10749.99, 525, 0, 10],
-        [11249.99, 550, 0, 10],
-        [11749.99, 575, 0, 10],
-        [12249.99, 600, 0, 10],
-        [12749.99, 625, 0, 10],
-        [13249.99, 650, 0, 10],
-        [13749.99, 675, 0, 10],
-        [14249.99, 700, 0, 10],
-        [14749.99, 725, 0, 10],
-        [15249.99, 750, 0, 30],
-        [15749.99, 775, 0, 30],
-        [16249.99, 800, 0, 30],
-        [16749.99, 825, 0, 30],
-        [17249.99, 850, 0, 30],
-        [17749.99, 875, 0, 30],
-        [18249.99, 900, 0, 30],
-        [18749.99, 925, 0, 30],
-        [19249.99, 950, 0, 30],
-        [19749.99, 975, 0, 30],
-        [20249.99, 1000, 0, 30],
-        [20749.99, 1000, 25, 30],
-        [21249.99, 1000, 50, 30],
-        [21749.99, 1000, 75, 30],
-        [22249.99, 1000, 100, 30],
-        [22749.99, 1000, 125, 30],
-        [23249.99, 1000, 150, 30],
-        [23749.99, 1000, 175, 30],
-        [24249.99, 1000, 200, 30],
-        [24749.99, 1000, 225, 30],
-        [25249.99, 1000, 250, 30],
-        [25749.99, 1000, 275, 30],
-        [26249.99, 1000, 300, 30],
-        [26749.99, 1000, 325, 30],
-        [27249.99, 1000, 350, 30],
-        [27749.99, 1000, 375, 30],
-        [28249.99, 1000, 400, 30],
-        [28749.99, 1000, 425, 30],
-        [29249.99, 1000, 450, 30],
-        [29749.99, 1000, 475, 30],
-        [30249.99, 1000, 500, 30],
-        [30749.99, 1000, 525, 30],
-        [31249.99, 1000, 550, 30],
-        [31749.99, 1000, 575, 30],
-        [32249.99, 1000, 600, 30],
-        [32749.99, 1000, 625, 30],
-        [33249.99, 1000, 650, 30],
-        [33749.99, 1000, 675, 30],
-        [34249.99, 1000, 700, 30],
-        [34749.99, 1000, 725, 30],
+        [5249.99, 250, 0, 10], [5749.99, 275, 0, 10], [6249.99, 300, 0, 10], [6749.99, 325, 0, 10],
+        [7249.99, 350, 0, 10], [7749.99, 375, 0, 10], [8249.99, 400, 0, 10], [8749.99, 425, 0, 10],
+        [9249.99, 450, 0, 10], [9749.99, 475, 0, 10], [10249.99, 500, 0, 10], [10749.99, 525, 0, 10],
+        [11249.99, 550, 0, 10], [11749.99, 575, 0, 10], [12249.99, 600, 0, 10], [12749.99, 625, 0, 10],
+        [13249.99, 650, 0, 10], [13749.99, 675, 0, 10], [14249.99, 700, 0, 10], [14749.99, 725, 0, 30],
+        [15249.99, 750, 0, 30], [15749.99, 775, 0, 30], [16249.99, 800, 0, 30], [16749.99, 825, 0, 30],
+        [17249.99, 850, 0, 30], [17749.99, 875, 0, 30], [18249.99, 900, 0, 30], [18749.99, 925, 0, 30],
+        [19249.99, 950, 0, 30], [19749.99, 975, 0, 30], [20249.99, 1000, 0, 30], [20749.99, 1000, 25, 30],
+        [21249.99, 1000, 50, 30], [21749.99, 1000, 75, 30], [22249.99, 1000, 100, 30], [22749.99, 1000, 125, 30],
+        [23249.99, 1000, 150, 30], [23749.99, 1000, 175, 30], [24249.99, 1000, 200, 30], [24749.99, 1000, 225, 30],
+        [25249.99, 1000, 250, 30], [25749.99, 1000, 275, 30], [26249.99, 1000, 300, 30], [26749.99, 1000, 325, 30],
+        [27249.99, 1000, 350, 30], [27749.99, 1000, 375, 30], [28249.99, 1000, 400, 30], [28749.99, 1000, 425, 30],
+        [29249.99, 1000, 450, 30], [29749.99, 1000, 475, 30], [30249.99, 1000, 500, 30], [30749.99, 1000, 525, 30],
+        [31249.99, 1000, 550, 30], [31749.99, 1000, 575, 30], [32249.99, 1000, 600, 30], [32749.99, 1000, 625, 30],
+        [33249.99, 1000, 650, 30], [33749.99, 1000, 675, 30], [34249.99, 1000, 700, 30], [34749.99, 1000, 725, 30],
         [Infinity, 1000, 750, 30],
-      ];
-      // Data imported from MEDYO FINAL BOOKING SYSTEM.html
-      const SPA_ROOMS = [
-        'COUPLES ROOM (Slot 1)',
-        'COUPLES ROOM (Slot 2)',
-        'EXTRA ROOM #7',
-        'SINGLE ROOM-1',
-        'SINGLE ROOM-2',
-        'SINGLE ROOM-3',
-        'SINGLE ROOM-4',
-        'FOOT AREA- 1',
-        'FOOT AREA- 2',
-        'FOOT AREA- 3',
       ];
 
       const SPA_THERAPISTS = ['Lenny', 'Nyll', 'Marj', 'Lyn', 'Rena', 'Shai', 'Che', 'Alice', 'Berna', 'Kim'];
@@ -561,91 +502,44 @@
         { id: 'srv-signature', name: 'Vitality Signature Massage', price: 1100, prices: { 60: null, 90: 1100, 120: null }, commRate: FIXED_COMMISSION_RATE },
       ];
 
-      const SPA_ADDONS = [
-        { name: 'None', price: 0, extraMins: 0 },
-        { name: 'Foot Reflex (30 mins)', price: 300, extraMins: 30 },
-        { name: 'Head and Back (30 mins)', price: 300, extraMins: 30 },
-        { name: 'Tension Release Therapy (30 mins)', price: 550, extraMins: 30 },
-        { name: 'Ear Candling', price: 350, extraMins: 30 },
-      ];
-
-      // In-memory fallback for sandboxed iframes where Web Storage is blocked
-      const memoryStorage = new Map();
-      function readStorage(storage, key) {
-        try {
-          if (storage) return storage.getItem(key);
-        } catch {}
-        return memoryStorage.has(key) ? memoryStorage.get(key) : null;
-      }
-      function writeStorage(storage, key, value) {
-        try {
-          if (storage) {
-            storage.setItem(key, value);
-            return;
-          }
-        } catch {}
-        memoryStorage.set(key, value);
-      }
-      function removeStorage(storage, key) {
-        try {
-          if (storage) {
-            storage.removeItem(key);
-            return;
-          }
-        } catch {}
-        memoryStorage.delete(key);
-      }
-
       const ROLE_PRESETS = {
         Therapist: { role: 'Therapist', dailyRate: 660, otRate: 102, basicSalary: 17160 },
-        'Lead Therapist': { role: 'Lead Therapist', dailyRate: 660, otRate: 102, basicSalary: 17160 },
-        'Senior Therapist': { role: 'Senior Therapist', dailyRate: 660, otRate: 102, basicSalary: 17160 },
-        'Deep Tissue Specialist': { role: 'Deep Tissue Specialist', dailyRate: 660, otRate: 102, basicSalary: 17160 },
-        Reflexologist: { role: 'Reflexologist', dailyRate: 660, otRate: 102, basicSalary: 17160 },
-        'Junior Therapist': { role: 'Junior Therapist', dailyRate: 660, otRate: 102, basicSalary: 17160 },
         Receptionist: { role: 'Receptionist', dailyRate: 600, otRate: 90, basicSalary: 15600 },
         Manager: { role: 'Manager', dailyRate: 950, otRate: 145, basicSalary: 24700 },
       };
 
-      const EMPLOYEE_ROLES = [
-        'Lead Therapist',
-        'Senior Therapist',
-        'Deep Tissue Specialist',
-        'Reflexologist',
-        'Therapist',
-        'Therapist',
-        'Therapist',
-        'Therapist',
-        'Therapist',
-        'Junior Therapist',
-      ];
+      const memoryStorage = new Map();
+      function readStorage(storage, key) {
+        try { if (storage) return storage.getItem(key); } catch {}
+        return memoryStorage.has(key) ? memoryStorage.get(key) : null;
+      }
+      function writeStorage(storage, key, value) {
+        try { if (storage) { storage.setItem(key, value); return; } } catch {}
+        memoryStorage.set(key, value);
+      }
+      function removeStorage(storage, key) {
+        try { if (storage) { storage.removeItem(key); return; } } catch {}
+        memoryStorage.delete(key);
+      }
 
       function hasAdminUrlFlag() {
         try {
           const params = new URLSearchParams(window.location.search);
           if (params.get('role') === 'admin') return true;
           const hash = (window.location.hash || '').replace(/^#/, '');
-          if (hash === 'role=admin' || hash.includes('role=admin')) return true;
+          if (hash.includes('role=admin')) return true;
         } catch {}
         return false;
       }
 
-      function getAdminPin() {
-        return readStorage(window.localStorage, ADMIN_PIN_KEY) || '2026';
-      }
-
-      function isAdminUnlocked() {
-        return hasAdminUrlFlag() || readStorage(window.sessionStorage, ADMIN_SESSION_KEY) === '1';
-      }
+      function getAdminPin() { return readStorage(window.localStorage, ADMIN_PIN_KEY) || '2026'; }
+      function isAdminUnlocked() { return hasAdminUrlFlag() || readStorage(window.sessionStorage, ADMIN_SESSION_KEY) === '1'; }
 
       function getStandaloneAppMode() {
         try {
           const params = new URLSearchParams(window.location.search);
           const qApp = (params.get('app') || '').toLowerCase();
           if (['customer', 'booking', 'payroll'].includes(qApp)) return qApp;
-          const hash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
-          const hMatch = hash.match(/(?:^|&)app=(customer|booking|payroll)(?:&|$)/);
-          if (hMatch) return hMatch[1];
         } catch {}
         return null;
       }
@@ -656,10 +550,7 @@
 
       function escapeHtml(str) {
         return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
       function isValidCompletedPayment(mode) {
@@ -669,11 +560,7 @@
       function showToast(msg, type = 'info') {
         const el = document.getElementById('toast');
         if (!el) return;
-        const colors = {
-          success: 'bg-emerald-700',
-          error: 'bg-rose-700',
-          info: 'bg-slate-900',
-        };
+        const colors = { success: 'bg-emerald-700', error: 'bg-rose-700', info: 'bg-slate-900' };
         el.className = `fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl text-xs font-semibold text-white shadow-lg ${colors[type] || colors.info}`;
         el.textContent = msg;
         el.classList.remove('hidden');
@@ -685,117 +572,27 @@
         const now = new Date();
         const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
         const periodId = 'period-' + ym;
-        const y = now.getFullYear();
-        const m = now.getMonth();
-        const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        const today = fmt(now);
-        const d1 = fmt(new Date(y, m, 5));
-        const d2 = fmt(new Date(y, m, 12));
-        const d3 = fmt(new Date(y, m, 18));
-        const d4 = fmt(new Date(y, m, 22));
-
-        const seededEmployees = SPA_THERAPISTS.map((name, idx) => ({
+        const employees = SPA_THERAPISTS.map((name, idx) => ({
           id: 'emp-' + name.toLowerCase(),
           name,
-          role: EMPLOYEE_ROLES[idx] || 'Therapist',
-          contact: `0917-555-01${10 + idx}`,
-          hired: `2024-0${(idx % 6) + 1}-15`,
-          emergency: `Family Contact — 0918-400-02${10 + idx}`,
+          role: 'Therapist',
           dailyRate: 660,
           otRate: 102,
           basicSalary: 17160,
           defaultCommRate: FIXED_COMMISSION_RATE,
           allowance: 0,
-          notes: 'Regular shift 2:00 PM – 11:00 PM (incl. 1 hr break).',
+          notes: `Shift 2:00 PM – 11:00 PM (#${idx + 1})`,
         }));
-
-        const empByName = Object.fromEntries(seededEmployees.map((e) => [e.name, e.id]));
-
-        // Seed monthly LWP, LWOP, and OT hours from Employee record (1).html attendance logs
-        const seededAttendance = {};
-        const attDates = [
-          '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-05', '2026-12-08', '2026-12-10', '2026-12-12', '2026-12-14', '2026-12-15',
-          '2026-12-16', '2026-12-18', '2026-12-19', '2026-12-20', '2026-12-22', '2026-12-23'
-        ];
-        attDates.forEach((date, dIdx) => {
-          SPA_THERAPISTS.forEach((empName, eIdx) => {
-            const empId = empByName[empName];
-            if (!empId) return;
-            const key = `${periodId}:${empId}`;
-            if (!seededAttendance[key]) seededAttendance[key] = { lwp: 0, lwop: 0, otHours: 0 };
-            if ((dIdx + eIdx) % 19 === 0 || (dIdx + eIdx) % 23 === 0) seededAttendance[key].lwp += 1;
-            else if (dIdx === 6 && eIdx === 9 || dIdx === 10 && eIdx === 8) seededAttendance[key].lwop += 1;
-            else if ((dIdx + eIdx) % 7 === 0) seededAttendance[key].otHours += 2;
-          });
-        });
-
-        const seededAdjustments = [
-          { id: 'adj-lenny-1', employeeId: empByName['Lenny'] || '', periodId, label: 'Cash Advance (Dec)', amount: -200 },
-          { id: 'adj-marj-1', employeeId: empByName['Marj'] || '', periodId, label: 'Cash Advance (Dec)', amount: -150 },
-        ].filter((a) => a.employeeId);
-
         return {
           business: { name: 'Vitality Massage and Spa' },
           payPeriods: [{ id: periodId, label: ym }],
           activePeriodId: periodId,
-          rooms: [...SPA_ROOMS],
-          addons: [...SPA_ADDONS],
           services: SPA_SERVICES.map((s) => ({ ...s })),
-          employees: seededEmployees,
-          bookings: [
-            {
-              id: 'BK-101', customer: 'Elena Cruz', service: 'Vitality Signature Massage (90m) + Head and Back (30 mins)',
-              price: 850, grossPrice: 1400, discount: 550, loyaltyPerk: 'AVAILED', paymentMode: 'GCASH',
-              channel: 'FACEBOOK', pax: 1, room: 'COUPLES ROOM (Slot 1)',
-              datetime: `${d1}T14:00`, employeeId: empByName['Lenny'] || '',
-              commRate: FIXED_COMMISSION_RATE, periodId, status: 'Completed',
-            },
-            {
-              id: 'BK-102', customer: 'Marco Reyes', service: 'Deep Tissue Massage (60m)',
-              price: 800, grossPrice: 800, discount: 0, loyaltyPerk: 'None', paymentMode: 'CASH',
-              channel: 'WALK-IN', pax: 1, room: 'SINGLE ROOM-1',
-              datetime: `${d2}T15:00`, employeeId: empByName['Marj'] || '',
-              commRate: FIXED_COMMISSION_RATE, periodId, status: 'Completed',
-            },
-            {
-              id: 'BK-103', customer: 'Sofia Mendoza', service: 'Hot Stone Massage (90m)',
-              price: 1100, grossPrice: 1100, discount: 0, loyaltyPerk: 'None', paymentMode: 'MAYA',
-              channel: 'MOBILE NUMBER', pax: 1, room: 'SINGLE ROOM-2',
-              datetime: `${d3}T16:00`, employeeId: empByName['Nyll'] || '',
-              commRate: FIXED_COMMISSION_RATE, periodId, status: 'Completed',
-            },
-            {
-              id: 'BK-104', customer: 'Elena Cruz', service: 'Combination Massage (90m) + Foot Reflex (30 mins)',
-              price: 1250, grossPrice: 1250, discount: 0, loyaltyPerk: 'None', paymentMode: 'GCASH',
-              channel: 'FACEBOOK', pax: 1, room: 'SINGLE ROOM-3',
-              datetime: `${d4}T17:00`, employeeId: empByName['Che'] || '',
-              commRate: FIXED_COMMISSION_RATE, periodId, status: 'Completed',
-            },
-            {
-              id: 'BK-105', customer: 'Daniel Lim', service: 'Foot Massage / Reflexology (60m) + Ear Candling',
-              price: 950, grossPrice: 950, discount: 0, loyaltyPerk: 'None', paymentMode: '',
-              channel: 'GUEST', pax: 1, room: 'FOOT AREA- 1',
-              datetime: `${today}T14:00`, employeeId: empByName['Rena'] || '',
-              commRate: FIXED_COMMISSION_RATE, periodId, status: 'Pending',
-            },
-            {
-              id: 'BK-106', customer: 'Patricia Tan', service: 'Swedish Massage (60m)',
-              price: 600, grossPrice: 600, discount: 0, loyaltyPerk: 'None', paymentMode: 'CASH',
-              channel: 'FACEBOOK', pax: 1, room: 'SINGLE ROOM-4',
-              datetime: `${today}T16:30`, employeeId: empByName['Shai'] || '',
-              commRate: FIXED_COMMISSION_RATE, periodId, status: 'Confirmed',
-            },
-          ],
-          attendance: seededAttendance, // key: `${periodId}:${empId}` -> { lwp, lwop, otHours }
-          adjustments: seededAdjustments,
-          syncLog: [
-            {
-              ts: new Date().toLocaleTimeString(),
-              type: 'DATA_IMPORT',
-              message: 'Synced services, rooms, 10 therapists (with roles/contacts), LWP/LWOP/OT attendance & bookings.',
-              payload: {},
-            },
-          ],
+          employees,
+          bookings: [],
+          attendance: {},
+          adjustments: [],
+          syncLog: [{ ts: new Date().toLocaleTimeString(), message: 'Initialized Vitality booking & payroll state.' }],
         };
       }
 
@@ -817,9 +614,7 @@
             payPeriods: Array.isArray(parsed.payPeriods) && parsed.payPeriods.length ? parsed.payPeriods : fallback.payPeriods,
             syncLog: Array.isArray(parsed.syncLog) ? parsed.syncLog : fallback.syncLog,
           };
-        } catch {
-          return fallback;
-        }
+        } catch { return fallback; }
       }
 
       let state = loadState();
@@ -840,135 +635,70 @@
         }
       } catch {}
 
-      function appendSyncLog(type, message, payload = {}) {
-        state.syncLog = [
-          { ts: new Date().toLocaleTimeString(), type, message, payload },
-          ...(state.syncLog || []),
-        ].slice(0, 40);
+      function appendSyncLog(message) {
+        state.syncLog = [{ ts: new Date().toLocaleTimeString(), message }, ...(state.syncLog || [])].slice(0, 40);
       }
 
-      function saveState(reason = 'SAVE', payload = {}) {
+      function saveState() {
         writeStorage(window.localStorage, STORAGE_KEY, JSON.stringify(state));
-        try {
-          if (syncChannel) syncChannel.postMessage({ type: 'STATE_SYNC', reason, payload });
-        } catch {}
-      }
-
-      function getCompletedBookingsForEmployee(empId, periodId) {
-        return (state.bookings || []).filter((b) => {
-          if (b.status !== 'Completed') return false;
-          if (b.employeeId !== empId) return false;
-          if (periodId && b.periodId && b.periodId !== periodId) return false;
-          return true;
-        });
-      }
-
-      function getAdjustmentsForEmployee(empId, periodId) {
-        return (state.adjustments || []).filter((a) => {
-          if (a.employeeId !== empId) return false;
-          if (periodId && a.periodId && a.periodId !== periodId) return false;
-          return true;
-        });
+        try { if (syncChannel) syncChannel.postMessage({ type: 'STATE_SYNC' }); } catch {}
       }
 
       function computeSSS(basePay) {
         const base = Math.max(0, Number(basePay) || 0);
         if (base <= 0) return 0;
         const row = SSS_2025_TABLE.find(([maxComp]) => base <= maxComp) || SSS_2025_TABLE[SSS_2025_TABLE.length - 1];
-        // Always return exact SSS Circular No. 2024-006 employee share (Regular SS + MPF)
         return Number((row[1] + row[2]).toFixed(2));
       }
 
       function getSSSBracketInfo(basePay) {
         const base = Math.max(0, Number(basePay) || 0);
-        if (base <= 0) return { label: 'None', eeTotal: 0, erEC: 0 };
+        if (base <= 0) return { label: 'None' };
         const row = SSS_2025_TABLE.find(([maxComp]) => base <= maxComp) || SSS_2025_TABLE[SSS_2025_TABLE.length - 1];
-        const maxComp = row[0];
-        const eeSS = row[1];
-        const eeMPF = row[2];
-        const erEC = row[3];
-        const label = Number.isFinite(maxComp) ? `≤ ₱${maxComp.toLocaleString('en-PH')}` : '₱34,750+';
-        return { label, eeSS, eeMPF, eeTotal: +(eeSS + eeMPF).toFixed(2), erEC };
+        return { label: Number.isFinite(row[0]) ? `≤ ₱${row[0].toLocaleString('en-PH')}` : '₱34,750+' };
       }
 
-      function computePhilHealth(basePay) {
-        const base = Math.max(0, Number(basePay) || 0);
-        return +(base * 0.025).toFixed(2);
-      }
+      function computePhilHealth(basePay) { return +(Math.max(0, Number(basePay) || 0) * 0.025).toFixed(2); }
+      function computePagIbig(basePay) { return Math.max(0, Number(basePay) || 0) > 0 ? PAGIBIG_FIXED_DEDUCTION : 0; }
 
-      function computePagIbig(basePay) {
-        const base = Math.max(0, Number(basePay) || 0);
-        return base > 0 ? PAGIBIG_FIXED_DEDUCTION : 0;
-      }
-
-      function computeWithholdingTax(monthlyTaxable) {
-        const t = Math.max(0, Number(monthlyTaxable) || 0);
-        if (t <= 20833) return 0;
-        if (t <= 33332) return +((t - 20833) * 0.15).toFixed(2);
-        if (t <= 66666) return +(1875 + (t - 33333) * 0.2).toFixed(2);
-        if (t <= 166666) return +(8541.8 + (t - 66667) * 0.25).toFixed(2);
-        if (t <= 666666) return +(33541.8 + (t - 166667) * 0.3).toFixed(2);
-        return +(183541.8 + (t - 666667) * 0.35).toFixed(2);
+      function computeWithholdingTax(t) {
+        const x = Math.max(0, Number(t) || 0);
+        if (x <= 20833) return 0;
+        if (x <= 33332) return +((x - 20833) * 0.15).toFixed(2);
+        if (x <= 66666) return +(1875 + (x - 33333) * 0.2).toFixed(2);
+        if (x <= 166666) return +(8541.8 + (x - 66667) * 0.25).toFixed(2);
+        if (x <= 666666) return +(33541.8 + (x - 166667) * 0.3).toFixed(2);
+        return +(183541.8 + (x - 666667) * 0.35).toFixed(2);
       }
 
       function computePayroll(emp, periodId) {
-        const attKey = `${periodId || 'all'}:${emp.id}`;
-        const att = state.attendance[attKey] || { lwp: 0, lwop: 0, otHours: 0 };
+        const att = state.attendance[`${periodId || 'all'}:${emp.id}`] || { lwp: 0, lwop: 0, otHours: 0 };
         const dailyRate = Number(emp.dailyRate) || 660;
         const otRate = Number(emp.otRate) || 102;
-        const lwpDays = Number(att.lwp) || 0;
-        const lwopDays = Number(att.lwop) || 0;
-        const lwopDeduction = +(dailyRate * lwopDays).toFixed(2);
+        const lwopDeduction = +(dailyRate * (Number(att.lwop) || 0)).toFixed(2);
         const otPay = +(otRate * (Number(att.otHours) || 0)).toFixed(2);
         const basePay = Math.max(0, (Number(emp.basicSalary) || dailyRate * 26) - lwopDeduction);
         const allowance = Number(emp.allowance) || 0;
-
-        const completedBookings = getCompletedBookingsForEmployee(emp.id, periodId);
-        const syncedComm = completedBookings.reduce(
-          (sum, b) => sum + (Number(b.price) || 0) * (FIXED_COMMISSION_RATE / 100),
-          0
-        );
-        const adjs = getAdjustmentsForEmployee(emp.id, periodId);
-        const adjTotal = adjs.reduce((sum, a) => sum + (Number(a.amount) || 0), 0);
-
+        const completed = (state.bookings || []).filter((b) => b.status === 'Completed' && b.employeeId === emp.id && (!periodId || !b.periodId || b.periodId === periodId));
+        const syncedComm = completed.reduce((s, b) => s + (Number(b.price) || 0) * (FIXED_COMMISSION_RATE / 100), 0);
+        const adjs = (state.adjustments || []).filter((a) => a.employeeId === emp.id && (!periodId || !a.periodId || a.periodId === periodId));
+        const adjTotal = adjs.reduce((s, a) => s + (Number(a.amount) || 0), 0);
         const grossPay = +(basePay + otPay + allowance + syncedComm + adjTotal).toFixed(2);
         const sss = computeSSS(basePay);
         const sssBracket = getSSSBracketInfo(basePay);
         const philHealth = computePhilHealth(basePay);
         const pagIbig = computePagIbig(basePay);
         const statutoryTotal = +(sss + philHealth + pagIbig).toFixed(2);
-        const taxableIncome = Math.max(0, basePay + otPay + syncedComm - statutoryTotal);
-        const withholdingTax = computeWithholdingTax(taxableIncome);
+        const withholdingTax = computeWithholdingTax(Math.max(0, basePay + otPay + syncedComm - statutoryTotal));
         const netPay = +(grossPay - statutoryTotal - withholdingTax).toFixed(2);
-
-        return {
-          att,
-          lwpDays,
-          lwopDays,
-          lwopDeduction,
-          otPay,
-          basePay,
-          allowance,
-          completedBookings,
-          syncedComm,
-          adjs,
-          adjTotal,
-          grossPay,
-          sss,
-          sssBracket,
-          philHealth,
-          pagIbig,
-          statutoryTotal,
-          withholdingTax,
-          netPay,
-        };
+        return { att, lwopDeduction, otPay, basePay, allowance, syncedComm, adjTotal, grossPay, sss, sssBracket, philHealth, pagIbig, statutoryTotal, withholdingTax, netPay };
       }
 
       function getCustomerTimeSlots() {
         const slots = [];
         for (let hour = 14; hour <= 21; hour++) {
           const startMins = hour * 60;
-          const endMins = Math.min(startMins + 75, 23 * 60); // 1 hr + 15m buffer, capped at 11:00 PM
+          const endMins = Math.min(startMins + 75, 23 * 60);
           const fmt = (mins) => {
             const h24 = Math.floor(mins / 60) % 24;
             const m = mins % 60;
@@ -976,8 +706,7 @@
             const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
             return `${h12}:${String(m).padStart(2, '0')} ${period}`;
           };
-          const value = `${String(hour).padStart(2, '0')}:00`;
-          slots.push({ value, label: `${fmt(startMins)} – ${fmt(endMins)}` });
+          slots.push({ value: `${String(hour).padStart(2, '0')}:00`, label: `${fmt(startMins)} – ${fmt(endMins)}` });
         }
         return slots;
       }
@@ -1000,12 +729,9 @@
           standalonePill.textContent = standaloneApp === 'customer' ? 'Customer Booking' : standaloneApp === 'payroll' ? 'Admin Payroll' : 'Booking System';
           standalonePill.classList.remove('hidden');
           modeSwitcher.classList.add('hidden');
-        } else if (hasAdminLink) {
-          standalonePill.classList.add('hidden');
-          modeSwitcher.classList.remove('hidden');
         } else {
           standalonePill.classList.add('hidden');
-          modeSwitcher.classList.add('hidden');
+          modeSwitcher.classList.toggle('hidden', !hasAdminLink);
         }
 
         const isCustomerView = viewMode === 'customer' || !hasAdminLink;
@@ -1015,9 +741,7 @@
 
         document.querySelectorAll('.mode-btn').forEach((btn) => {
           const active = btn.dataset.mode === viewMode;
-          btn.className = `mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-            active ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-200/70'
-          }`;
+          btn.className = `mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${active ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-200/70'}`;
         });
 
         secCustomer.classList.toggle('hidden', !isCustomerView);
@@ -1028,10 +752,10 @@
           ? 'max-w-7xl w-full mx-auto px-4 py-5 grid grid-cols-1 xl:grid-cols-2 gap-5 flex-1'
           : 'max-w-7xl w-full mx-auto px-4 py-5 grid grid-cols-1 gap-5 flex-1';
 
-        const showPayrollGate = !unlocked;
-        payrollGate.classList.toggle('hidden', !showPayrollGate);
-        payrollControls.classList.toggle('hidden', showPayrollGate);
-        payrollList.classList.toggle('hidden', showPayrollGate);
+        const showGate = !unlocked;
+        payrollGate.classList.toggle('hidden', !showGate);
+        payrollControls.classList.toggle('hidden', showGate);
+        payrollList.classList.toggle('hidden', showGate);
       }
 
       function renderSelects() {
@@ -1043,13 +767,10 @@
         document.getElementById('booking-period').innerHTML = periodOptions;
         document.getElementById('booking-service-select').innerHTML = srvOptions;
         const custTherapistSel = document.getElementById('cust-therapist');
-        if (custTherapistSel) {
-          const prevCustEmp = custTherapistSel.value;
-          custTherapistSel.innerHTML = empOptions;
-          if (prevCustEmp && state.employees.some((e) => e.id === prevCustEmp)) {
-            custTherapistSel.value = prevCustEmp;
-          }
-        }
+        const prevCustEmp = custTherapistSel.value;
+        custTherapistSel.innerHTML = empOptions;
+        if (prevCustEmp && state.employees.some((e) => e.id === prevCustEmp)) custTherapistSel.value = prevCustEmp;
+
         document.getElementById('active-period-select').innerHTML = state.payPeriods.map((p) => `<option value="${escapeHtml(p.id)}" ${p.id === state.activePeriodId ? 'selected' : ''}>${escapeHtml(p.label)}</option>`).join('');
         document.getElementById('att-employee').innerHTML = empOptions;
         document.getElementById('adj-employee').innerHTML = empOptions;
@@ -1086,123 +807,53 @@
         const totalEl = document.getElementById('cust-total-price');
 
         const prevSrvId = srvSelect.value;
-        srvSelect.innerHTML = state.services
-          .map((srv) => `<option value="${escapeHtml(srv.id)}">${escapeHtml(srv.name)}</option>`)
-          .join('');
-        if (prevSrvId && state.services.some((s) => s.id === prevSrvId)) {
-          srvSelect.value = prevSrvId;
-        }
+        srvSelect.innerHTML = state.services.map((srv) => `<option value="${escapeHtml(srv.id)}">${escapeHtml(srv.name)}</option>`).join('');
+        if (prevSrvId && state.services.some((s) => s.id === prevSrvId)) srvSelect.value = prevSrvId;
 
-        const getServicePriceForDuration = (srv, dur) => {
+        const getPrice = (srv, dur) => {
           if (!srv) return 0;
-          if (srv.prices && Object.prototype.hasOwnProperty.call(srv.prices, dur) && srv.prices[dur] !== null) {
-            return Number(srv.prices[dur]) || 0;
-          }
+          if (srv.prices && srv.prices[dur] !== null && srv.prices[dur] !== undefined) return Number(srv.prices[dur]) || 0;
           return Number(srv.price) || 0;
         };
 
-        const syncDurationsAndPrice = () => {
+        const sync = () => {
           const srv = state.services.find((s) => s.id === srvSelect.value) || state.services[0];
-          const availableDurations = [60, 90, 120].filter((d) => {
-            if (!srv || !srv.prices) return true;
-            return srv.prices[d] !== null && srv.prices[d] !== undefined;
-          });
-          const durationsToShow = availableDurations.length ? availableDurations : [60, 90, 120];
+          const avail = [60, 90, 120].filter((d) => !srv || !srv.prices || (srv.prices[d] !== null && srv.prices[d] !== undefined));
+          const list = avail.length ? avail : [60, 90, 120];
           const prevDur = Number(durSelect.value);
+          durSelect.innerHTML = list.map((d) => `<option value="${d}">${d} mins — ${peso(getPrice(srv, d))}</option>`).join('');
+          if (list.includes(prevDur)) durSelect.value = String(prevDur);
 
-          durSelect.innerHTML = durationsToShow
-            .map((d) => {
-              const p = getServicePriceForDuration(srv, d);
-              return `<option value="${d}">${d} mins — ${peso(p)}</option>`;
-            })
-            .join('');
+          const dur = Number(durSelect.value) || list[0];
+          const unitPrice = getPrice(srv, dur);
+          const loyaltyAvailed = document.getElementById('cust-loyalty').value === 'AVAILED';
+          const netTotal = Math.max(0, unitPrice - (loyaltyAvailed ? Math.min(unitPrice, LOYALTY_PERK_DISCOUNT) : 0));
+          priceEl.textContent = `${peso(unitPrice)} (${dur} mins)`;
+          totalEl.textContent = loyaltyAvailed ? `Total: ${peso(netTotal)} (-₱550 Perk)` : `Total: ${peso(netTotal)}`;
 
-          if (durationsToShow.includes(prevDur)) {
-            durSelect.value = String(prevDur);
-          }
-
-          const selectedDur = Number(durSelect.value) || durationsToShow[0];
-          const unitPrice = getServicePriceForDuration(srv, selectedDur);
-          const loyaltySelect = document.getElementById('cust-loyalty');
-          const loyaltyAvailed = loyaltySelect && loyaltySelect.value === 'AVAILED';
-          const discount = loyaltyAvailed ? Math.min(unitPrice, LOYALTY_PERK_DISCOUNT) : 0;
-          const netTotal = Math.max(0, unitPrice - discount);
-          priceEl.textContent = `${peso(unitPrice)} (${selectedDur} mins)`;
-          totalEl.textContent = loyaltyAvailed
-            ? `Total: ${peso(netTotal)} (-₱550 Perk)`
-            : `Total: ${peso(netTotal)}`;
-
-          const nameVal = (document.getElementById('cust-name')?.value || '').trim() || '—';
-          const contactVal = (document.getElementById('cust-contact')?.value || '').trim() || '—';
-          const channelVal = document.getElementById('cust-channel')?.value || 'FACEBOOK';
-          const statusVal = document.getElementById('cust-status')?.value || 'RESERVED';
-          const paymentVal = document.getElementById('cust-payment')?.value || 'Pending / Blank';
-          const loyaltyVal = loyaltyAvailed ? 'AVAILED (-₱550)' : 'None';
-          const empId = custTherapistSel?.value || '';
-          const emp = state.employees.find((e) => e.id === empId);
+          const emp = state.employees.find((e) => e.id === custTherapistSel.value);
           const slotObj = slots.find((s) => s.value === slotSelect.value);
-          const schedVal = `${dateInput.value || '—'} • ${slotObj ? slotObj.label : slotSelect.value}`;
-
-          const setText = (id, text) => {
-            const el = document.getElementById(id);
-            if (el) el.textContent = text;
-          };
-          setText('cust-sum-name', nameVal);
-          setText('cust-sum-contact', contactVal);
-          setText('cust-sum-channel', channelVal);
-          setText('cust-sum-status', statusVal);
-          setText('cust-sum-payment', paymentVal);
-          setText('cust-sum-loyalty', loyaltyVal);
-          setText('cust-sum-therapist', emp ? `${emp.name} (${emp.role})` : 'Any Therapist');
-          setText('cust-sum-schedule', schedVal);
+          document.getElementById('cust-sum-name').textContent = (document.getElementById('cust-name').value || '').trim() || '—';
+          document.getElementById('cust-sum-contact').textContent = (document.getElementById('cust-contact').value || '').trim() || '—';
+          document.getElementById('cust-sum-channel').textContent = document.getElementById('cust-channel').value || 'FACEBOOK';
+          document.getElementById('cust-sum-status').textContent = document.getElementById('cust-status').value || 'RESERVED';
+          document.getElementById('cust-sum-payment').textContent = document.getElementById('cust-payment').value || 'Pending / Blank';
+          document.getElementById('cust-sum-loyalty').textContent = loyaltyAvailed ? 'AVAILED (-₱550)' : 'None';
+          document.getElementById('cust-sum-therapist').textContent = emp ? `${emp.name} (${emp.role})` : 'Any Therapist';
+          document.getElementById('cust-sum-schedule').textContent = `${dateInput.value || '—'} • ${slotObj ? slotObj.label : slotSelect.value}`;
         };
 
-        const loyaltySelect = document.getElementById('cust-loyalty');
-        const liveFields = ['cust-name', 'cust-contact', 'cust-channel', 'cust-status', 'cust-payment', 'cust-date', 'cust-timeslot', 'cust-therapist'];
-        liveFields.forEach((id) => {
+        ['cust-name', 'cust-contact', 'cust-channel', 'cust-status', 'cust-payment', 'cust-loyalty', 'cust-therapist', 'cust-date', 'cust-timeslot', 'cust-service-select', 'cust-duration-select'].forEach((id) => {
           const el = document.getElementById(id);
-          if (el) {
-            el.oninput = syncDurationsAndPrice;
-            el.onchange = syncDurationsAndPrice;
-          }
+          if (el) { el.oninput = sync; el.onchange = sync; }
         });
-        if (loyaltySelect) loyaltySelect.onchange = syncDurationsAndPrice;
-        srvSelect.onchange = syncDurationsAndPrice;
-        durSelect.onchange = syncDurationsAndPrice;
-        syncDurationsAndPrice();
-
-        const apptEl = document.getElementById('cust-appointments-list');
-        if (!state.bookings.length) {
-          apptEl.innerHTML = `<div class="text-slate-400">No appointments scheduled yet.</div>`;
-        } else {
-          apptEl.innerHTML = state.bookings.slice(0, 8).map((b) => {
-            const emp = state.employees.find((e) => e.id === b.employeeId);
-            return `
-            <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200/80">
-              <div>
-                <span class="font-semibold text-slate-900">${escapeHtml(b.customer)}</span>
-                <span class="text-slate-500"> — ${escapeHtml(b.service)}</span>
-                ${b.loyaltyPerk === 'AVAILED' ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">-₱550</span>' : ''}
-                <div class="text-[10px] text-slate-400">${escapeHtml(emp ? emp.name : 'Any Therapist')} • ${escapeHtml(b.channel || 'WALK-IN')} • ${escapeHtml(b.status || 'RESERVED')} • ${escapeHtml(b.paymentMode || 'Pending')}</div>
-              </div>
-              <div class="flex items-center gap-2 tabular-nums">
-                <span class="text-slate-500">${escapeHtml(b.timeSlotLabel || (b.datetime || '').replace('T', ' '))}</span>
-                <span class="font-bold text-emerald-700">${peso(b.price)}</span>
-              </div>
-            </div>
-          `;
-          }).join('');
-        }
+        sync();
       }
 
       function renderServices() {
-        const listEl = document.getElementById('services-list');
-        listEl.innerHTML = state.services.map((s) => `
+        document.getElementById('services-list').innerHTML = state.services.map((s) => `
           <div class="flex items-center justify-between px-3 py-2">
-            <div>
-              <span class="font-semibold text-slate-800">${escapeHtml(s.name)}</span>
-              <span class="text-slate-500 ml-2 tabular-nums">${peso(s.price)} • ${FIXED_COMMISSION_RATE}%</span>
-            </div>
+            <div><span class="font-semibold text-slate-800">${escapeHtml(s.name)}</span><span class="text-slate-500 ml-2 tabular-nums">${peso(s.price)} • ${FIXED_COMMISSION_RATE}%</span></div>
             <button type="button" data-del-srv="${escapeHtml(s.id)}" class="text-red-600 hover:underline font-semibold">Remove</button>
           </div>
         `).join('');
@@ -1212,231 +863,138 @@
         const empFilter = document.getElementById('booking-emp-filter').value;
         const perFilter = document.getElementById('booking-period-filter').value;
         const statusFilter = document.getElementById('booking-status-filter').value;
-
-        const filtered = state.bookings.filter((b) => {
-          if (empFilter && empFilter !== 'ALL' && b.employeeId !== empFilter) return false;
-          if (perFilter && perFilter !== 'ALL' && b.periodId !== perFilter) return false;
-          if (statusFilter && statusFilter !== 'ALL' && b.status !== statusFilter) return false;
-          return true;
-        });
-
+        const filtered = state.bookings.filter((b) =>
+          (!empFilter || empFilter === 'ALL' || b.employeeId === empFilter) &&
+          (!perFilter || perFilter === 'ALL' || b.periodId === perFilter) &&
+          (!statusFilter || statusFilter === 'ALL' || b.status === statusFilter)
+        );
         const completed = state.bookings.filter((b) => b.status === 'Completed');
         const rev = completed.reduce((s, b) => s + (Number(b.price) || 0), 0);
-        const comm = completed.reduce((s, b) => s + (Number(b.price) || 0) * (FIXED_COMMISSION_RATE / 100), 0);
-        const openCount = state.bookings.filter((b) => b.status === 'Pending' || b.status === 'Confirmed').length;
-
         document.getElementById('kpi-rev').textContent = peso(rev);
-        document.getElementById('kpi-comm').textContent = peso(comm);
-        document.getElementById('kpi-open').textContent = String(openCount);
+        document.getElementById('kpi-comm').textContent = peso(rev * (FIXED_COMMISSION_RATE / 100));
+        document.getElementById('kpi-open').textContent = String(state.bookings.filter((b) => b.status === 'Pending' || b.status === 'Confirmed').length);
         document.getElementById('kpi-done').textContent = String(completed.length);
 
-        const tbody = document.getElementById('bookings-tbody');
-        if (!filtered.length) {
-          tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">No bookings match the selected filters.</td></tr>`;
-        } else {
-          tbody.innerHTML = filtered.map((b) => {
-            const emp = state.employees.find((e) => e.id === b.employeeId);
-            const bComm = (Number(b.price) || 0) * (FIXED_COMMISSION_RATE / 100);
-            const badgeCls = b.status === 'Completed'
-              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-              : b.status === 'Cancelled'
-              ? 'bg-rose-50 text-rose-700 border-rose-200'
-              : 'bg-amber-50 text-amber-700 border-amber-200';
-            return `
-              <tr class="hover:bg-slate-50/70">
-                <td class="py-2.5 px-4">
-                  <div class="font-semibold text-slate-900">${escapeHtml(b.customer)}</div>
-                  <div class="text-[11px] text-slate-500">${escapeHtml(b.service)} • ${escapeHtml(b.timeSlotLabel || (b.datetime || '').replace('T', ' '))}</div>
-                </td>
-                <td class="py-2.5 px-3 text-slate-700">${escapeHtml(emp ? emp.name : 'Unassigned')}</td>
-                <td class="py-2.5 px-3 text-right font-semibold tabular-nums">${peso(b.price)}</td>
-                <td class="py-2.5 px-3 text-right font-semibold text-indigo-600 tabular-nums">${peso(bComm)}</td>
-                <td class="py-2.5 px-3">
-                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${badgeCls}">${escapeHtml(b.status)}</span>
-                </td>
-                <td class="py-2.5 px-4 text-right whitespace-nowrap space-x-1.5">
-                  ${b.status !== 'Completed' ? `<button type="button" data-complete="${escapeHtml(b.id)}" class="text-emerald-700 hover:underline font-semibold">Complete</button>` : ''}
-                  <button type="button" data-edit-booking="${escapeHtml(b.id)}" class="text-slate-600 hover:underline font-semibold">Edit</button>
-                  <button type="button" data-del-booking="${escapeHtml(b.id)}" class="text-red-600 hover:underline font-semibold">Del</button>
-                </td>
-              </tr>
-            `;
-          }).join('');
-        }
+        document.getElementById('bookings-tbody').innerHTML = filtered.length ? filtered.map((b) => {
+          const emp = state.employees.find((e) => e.id === b.employeeId);
+          return `
+            <tr class="hover:bg-slate-50/70">
+              <td class="py-2.5 px-4"><div class="font-semibold text-slate-900">${escapeHtml(b.customer)}</div><div class="text-[11px] text-slate-500">${escapeHtml(b.service)} • ${escapeHtml(b.timeSlotLabel || (b.datetime || '').replace('T', ' '))}</div></td>
+              <td class="py-2.5 px-3 text-slate-700">${escapeHtml(emp ? emp.name : 'Unassigned')}</td>
+              <td class="py-2.5 px-3 text-right font-semibold tabular-nums">${peso(b.price)}</td>
+              <td class="py-2.5 px-3 text-right font-semibold text-indigo-600 tabular-nums">${peso((Number(b.price) || 0) * 0.05)}</td>
+              <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border bg-slate-100">${escapeHtml(b.status)}</span></td>
+              <td class="py-2.5 px-4 text-right whitespace-nowrap space-x-1.5">
+                ${b.status !== 'Completed' ? `<button type="button" data-complete="${escapeHtml(b.id)}" class="text-emerald-700 hover:underline font-semibold">Complete</button>` : ''}
+                <button type="button" data-del-booking="${escapeHtml(b.id)}" class="text-red-600 hover:underline font-semibold">Del</button>
+              </td>
+            </tr>`;
+        }).join('') : `<tr><td colspan="6" class="py-6 text-center text-slate-400">No bookings match the selected filters.</td></tr>`;
 
-        const logBody = document.getElementById('sync-log-body');
-        logBody.innerHTML = (state.syncLog || []).slice(0, 12).map((entry) => `
-          <div>[${escapeHtml(entry.ts)}] ${escapeHtml(entry.message)}</div>
-        `).join('');
+        document.getElementById('sync-log-body').innerHTML = (state.syncLog || []).slice(0, 12).map((e) => `<div>[${escapeHtml(e.ts)}] ${escapeHtml(e.message)}</div>`).join('');
       }
 
       function renderPayroll() {
-        const listEl = document.getElementById('payroll-list');
-        if (!state.employees.length) {
-          listEl.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">No employees added yet.</div>`;
-          return;
-        }
-        listEl.innerHTML = state.employees.map((emp) => {
+        document.getElementById('payroll-list').innerHTML = state.employees.map((emp) => {
           const p = computePayroll(emp, state.activePeriodId);
           return `
             <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/50 space-y-2 text-xs">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <span class="font-bold text-slate-900 text-sm">${escapeHtml(emp.name)}</span>
-                  <span class="text-slate-500 ml-2">${escapeHtml(emp.role)} • ₱${Number(emp.dailyRate || 660)}/day • ₱${Number(emp.otRate || 102)}/hr OT</span>
-                </div>
-                <div class="flex items-center gap-2">
-                  <button type="button" data-payslip="${escapeHtml(emp.id)}" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold">Payslip</button>
-                  <button type="button" data-edit-emp="${escapeHtml(emp.id)}" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-semibold">Edit</button>
-                  <button type="button" data-del-emp="${escapeHtml(emp.id)}" class="text-red-600 hover:underline font-semibold">Del</button>
-                </div>
+                <div><span class="font-bold text-slate-900 text-sm">${escapeHtml(emp.name)}</span><span class="text-slate-500 ml-2">${escapeHtml(emp.role)}</span></div>
+                <button type="button" data-payslip="${escapeHtml(emp.id)}" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold">Payslip</button>
               </div>
               <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 tabular-nums text-[11px]">
-                <div class="bg-white p-2 rounded-lg border border-slate-200/70">Base: <strong>${peso(p.basePay)}</strong></div>
-                <div class="bg-white p-2 rounded-lg border border-slate-200/70">OT (${p.att.otHours || 0}h): <strong>${peso(p.otPay)}</strong></div>
-                <div class="bg-white p-2 rounded-lg border border-slate-200/70">Comm (5%): <strong class="text-indigo-600">${peso(p.syncedComm)}</strong></div>
-                <div class="bg-white p-2 rounded-lg border border-slate-200/70">Statutory/Tax: <strong class="text-rose-600">-${peso(p.statutoryTotal + p.withholdingTax)}</strong></div>
-                <div class="bg-emerald-50 p-2 rounded-lg border border-emerald-200">Net Pay: <strong class="text-emerald-700">${peso(p.netPay)}</strong></div>
+                <div class="bg-white p-2 rounded-lg border">Base: <strong>${peso(p.basePay)}</strong></div>
+                <div class="bg-white p-2 rounded-lg border">OT: <strong>${peso(p.otPay)}</strong></div>
+                <div class="bg-white p-2 rounded-lg border">Comm (5%): <strong class="text-indigo-600">${peso(p.syncedComm)}</strong></div>
+                <div class="bg-white p-2 rounded-lg border">Stat/Tax: <strong class="text-rose-600">-${peso(p.statutoryTotal + p.withholdingTax)}</strong></div>
+                <div class="bg-emerald-50 p-2 rounded-lg border border-emerald-200">Net: <strong class="text-emerald-700">${peso(p.netPay)}</strong></div>
               </div>
-              <div class="flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-slate-600 tabular-nums pt-0.5">
-                <span>SSS (2025 ${escapeHtml(p.sssBracket.label)}): <strong class="text-slate-900">-${peso(p.sss)}</strong></span>
-                <span>PhilHealth (2.5%): <strong class="text-slate-900">-${peso(p.philHealth)}</strong></span>
-                <span>Pag-IBIG: <strong class="text-slate-900">-${peso(p.pagIbig)}</strong></span>
-                <span>Tax: <strong class="text-slate-900">-${peso(p.withholdingTax)}</strong></span>
-                <span class="text-slate-400">Base: ${peso(p.basePay)}</span>
+              <div class="flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-slate-600 tabular-nums">
+                <span>SSS (2025 ${escapeHtml(p.sssBracket.label)}): <strong>-${peso(p.sss)}</strong></span>
+                <span>PhilHealth (2.5%): <strong>-${peso(p.philHealth)}</strong></span>
+                <span>Pag-IBIG: <strong>-${peso(p.pagIbig)}</strong></span>
+                <span>Tax: <strong>-${peso(p.withholdingTax)}</strong></span>
               </div>
-            </div>
-          `;
+            </div>`;
         }).join('');
       }
 
-      function renderAll() {
-        applyViewMode();
-        renderSelects();
-        renderCustomerView();
-        renderServices();
-        renderBookings();
-        renderPayroll();
-      }
+      function renderAll() { applyViewMode(); renderSelects(); renderCustomerView(); renderServices(); renderBookings(); renderPayroll(); }
+
       document.getElementById('customer-booking-form').addEventListener('submit', (e) => {
         e.preventDefault();
-        const srvSelect = document.getElementById('cust-service-select');
-        const durSelect = document.getElementById('cust-duration-select');
-        const srv = state.services.find((s) => s.id === srvSelect.value) || state.services[0];
-        if (!srv) {
-          return showToast('Please select a service.', 'error');
-        }
-        const duration = Number(durSelect.value) || 60;
-        const grossPrice = (srv.prices && srv.prices[duration] !== null && srv.prices[duration] !== undefined)
-          ? Number(srv.prices[duration]) || 0
-          : Number(srv.price) || 0;
-        const loyaltyPerk = document.getElementById('cust-loyalty').value || 'None';
-        const discount = loyaltyPerk === 'AVAILED' ? Math.min(grossPrice, LOYALTY_PERK_DISCOUNT) : 0;
-        const totalPrice = Math.max(0, grossPrice - discount);
-        const serviceLabel = `${srv.name} (${duration}m)`;
-        const customerName = document.getElementById('cust-name').value.trim();
-        const contact = document.getElementById('cust-contact').value.trim();
-        const channel = document.getElementById('cust-channel').value || 'WALK-IN';
+        const srv = state.services.find((s) => s.id === document.getElementById('cust-service-select').value) || state.services[0];
+        const dur = Number(document.getElementById('cust-duration-select').value) || 60;
+        const gross = (srv.prices && srv.prices[dur] != null) ? Number(srv.prices[dur]) : Number(srv.price) || 0;
+        const loyalty = document.getElementById('cust-loyalty').value || 'None';
+        const total = Math.max(0, gross - (loyalty === 'AVAILED' ? Math.min(gross, LOYALTY_PERK_DISCOUNT) : 0));
         const statusRaw = document.getElementById('cust-status').value || 'RESERVED';
         const paymentMode = document.getElementById('cust-payment').value || '';
-
-        if (statusRaw === 'COMPLETED' && !isValidCompletedPayment(paymentMode)) {
-          return showToast('Select CASH, GCASH, or MAYA before setting status to COMPLETED.', 'error');
-        }
-
+        if (statusRaw === 'COMPLETED' && !isValidCompletedPayment(paymentMode)) return showToast('Select CASH, GCASH, or MAYA for COMPLETED.', 'error');
         const dateVal = document.getElementById('cust-date').value;
         const slotVal = document.getElementById('cust-timeslot').value;
         const slotObj = getCustomerTimeSlots().find((s) => s.value === slotVal);
-        const datetimeVal = `${dateVal}T${slotVal}`;
-        const displaySlot = slotObj ? `${dateVal} (${slotObj.label})` : datetimeVal.replace('T', ' ');
-        const mappedStatus = statusRaw === 'COMPLETED' ? 'Completed' : statusRaw === 'CANCELLED' ? 'Cancelled' : 'Pending';
-        const selectedEmpId = document.getElementById('cust-therapist').value || state.employees[0]?.id || '';
-        const selectedEmp = state.employees.find((emp) => emp.id === selectedEmpId);
+        const empId = document.getElementById('cust-therapist').value || state.employees[0]?.id || '';
+        const emp = state.employees.find((x) => x.id === empId);
+        const customerName = document.getElementById('cust-name').value.trim();
 
-        const record = {
+        state.bookings.unshift({
           id: 'bk-' + Date.now(),
           customer: customerName,
-          contact,
-          channel,
+          contact: document.getElementById('cust-contact').value.trim(),
+          channel: document.getElementById('cust-channel').value,
           paymentMode,
-          loyaltyPerk,
-          grossPrice,
-          discount,
-          service: serviceLabel,
-          duration,
-          price: totalPrice,
-          datetime: datetimeVal,
+          loyaltyPerk: loyalty,
+          service: `${srv.name} (${dur}m)`,
+          price: total,
+          datetime: `${dateVal}T${slotVal}`,
           timeSlotLabel: slotObj ? slotObj.label : '',
-          employeeId: selectedEmpId,
+          employeeId: empId,
           commRate: FIXED_COMMISSION_RATE,
           periodId: state.activePeriodId || null,
-          status: mappedStatus,
-        };
-        state.bookings.unshift(record);
-        appendSyncLog('CUSTOMER_BOOKING', `${customerName} booked ${serviceLabel} with ${selectedEmp ? selectedEmp.name : 'staff'} on ${displaySlot} (${statusRaw}, ${peso(totalPrice)})`, { id: record.id });
-        saveState('BOOKING_SYNC', { id: record.id });
-        document.getElementById('cust-booking-status').textContent = `Booked ${serviceLabel} with ${selectedEmp ? selectedEmp.name : 'staff'} for ${displaySlot} (${peso(totalPrice)}).`;
+          status: statusRaw === 'COMPLETED' ? 'Completed' : statusRaw === 'CANCELLED' ? 'Cancelled' : 'Pending',
+        });
+        appendSyncLog(`${customerName} booked ${srv.name} (${dur}m) with ${emp ? emp.name : 'staff'} (${peso(total)})`);
+        saveState();
+        document.getElementById('cust-booking-status').textContent = `Booked ${srv.name} (${dur}m) for ${dateVal} (${slotObj ? slotObj.label : slotVal}).`;
         e.target.reset();
         renderAll();
         showToast('Appointment booked!', 'success');
       });
 
-      // Service events
-      document.getElementById('btn-toggle-services').addEventListener('click', () => {
-        document.getElementById('services-panel').classList.toggle('hidden');
-      });
+      document.getElementById('btn-toggle-services').addEventListener('click', () => document.getElementById('services-panel').classList.toggle('hidden'));
       document.getElementById('service-form').addEventListener('submit', (e) => {
         e.preventDefault();
-        const record = {
-          id: 'srv-' + Date.now(),
-          name: document.getElementById('service-name').value.trim(),
-          price: Number(document.getElementById('service-price').value) || 0,
-          commRate: FIXED_COMMISSION_RATE,
-        };
-        state.services.push(record);
-        saveState('SERVICE_SAVED', record);
-        e.target.reset();
-        renderAll();
-        showToast('Service saved.', 'success');
+        state.services.push({ id: 'srv-' + Date.now(), name: document.getElementById('service-name').value.trim(), price: Number(document.getElementById('service-price').value) || 0, commRate: FIXED_COMMISSION_RATE });
+        saveState(); e.target.reset(); renderAll();
       });
       document.getElementById('services-list').addEventListener('click', (e) => {
-        const id = e.target.dataset.delSrv;
-        if (!id) return;
-        state.services = state.services.filter((s) => s.id !== id);
-        saveState('SERVICE_DELETED', { id });
-        renderAll();
+        if (!e.target.dataset.delSrv) return;
+        state.services = state.services.filter((s) => s.id !== e.target.dataset.delSrv);
+        saveState(); renderAll();
       });
-
-      // Booking events
-      const bookingFormPanel = document.getElementById('booking-form-panel');
-      const bookingForm = document.getElementById('booking-form');
 
       document.getElementById('btn-new-booking').addEventListener('click', () => {
-        bookingForm.reset();
+        document.getElementById('booking-form').reset();
         document.getElementById('booking-id').value = '';
-        document.getElementById('booking-comm-rate').value = FIXED_COMMISSION_RATE;
         if (state.employees[0]) document.getElementById('booking-employee').value = state.employees[0].id;
         if (state.activePeriodId) document.getElementById('booking-period').value = state.activePeriodId;
-        const now = new Date();
-        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        const now = new Date(); now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
         document.getElementById('booking-datetime').value = now.toISOString().slice(0, 16);
-        bookingFormPanel.classList.remove('hidden');
+        document.getElementById('booking-form-panel').classList.remove('hidden');
       });
-
+      document.getElementById('btn-cancel-booking').addEventListener('click', () => document.getElementById('booking-form-panel').classList.add('hidden'));
       document.getElementById('booking-service-select').addEventListener('change', (e) => {
         const srv = state.services.find((s) => s.id === e.target.value);
         if (!srv) return;
         document.getElementById('booking-service').value = srv.name;
         document.getElementById('booking-price').value = srv.price;
-        document.getElementById('booking-comm-rate').value = FIXED_COMMISSION_RATE;
       });
-
-      document.getElementById('btn-cancel-booking').addEventListener('click', () => bookingFormPanel.classList.add('hidden'));
-
-      bookingForm.addEventListener('submit', (e) => {
+      document.getElementById('booking-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const id = document.getElementById('booking-id').value || 'bk-' + Date.now();
-        const record = {
+        const rec = {
           id,
           customer: document.getElementById('booking-customer').value.trim(),
           service: document.getElementById('booking-service').value.trim(),
@@ -1448,295 +1006,155 @@
           status: document.getElementById('booking-status').value,
         };
         const idx = state.bookings.findIndex((b) => b.id === id);
-        if (idx >= 0) state.bookings[idx] = record;
-        else state.bookings.unshift(record);
-        const comm = record.price * (FIXED_COMMISSION_RATE / 100);
-        appendSyncLog('BOOKING_SAVED', `${record.customer} (${record.status}) — ${peso(comm)}`, { id });
-        saveState('BOOKING_SYNC', { id });
-        bookingFormPanel.classList.add('hidden');
-        renderAll();
-        showToast('Booking saved & synced.', 'success');
+        if (idx >= 0) state.bookings[idx] = rec; else state.bookings.unshift(rec);
+        appendSyncLog(`Saved booking for ${rec.customer} (${rec.status})`);
+        saveState(); document.getElementById('booking-form-panel').classList.add('hidden'); renderAll();
       });
-
       document.getElementById('bookings-tbody').addEventListener('click', (e) => {
-        const completeId = e.target.dataset.complete;
-        const editId = e.target.dataset.editBooking;
-        const delId = e.target.dataset.delBooking;
-
-        if (completeId) {
-          const bk = state.bookings.find((b) => b.id === completeId);
+        if (e.target.dataset.complete) {
+          const bk = state.bookings.find((b) => b.id === e.target.dataset.complete);
           if (!bk) return;
-          if (!isValidCompletedPayment(bk.paymentMode)) {
-            bk.paymentMode = 'CASH';
-          }
+          if (!isValidCompletedPayment(bk.paymentMode)) bk.paymentMode = 'CASH';
           bk.status = 'Completed';
-          bk.commRate = FIXED_COMMISSION_RATE;
-          if (!bk.periodId && state.activePeriodId) bk.periodId = state.activePeriodId;
-          const comm = Number(bk.price || 0) * (FIXED_COMMISSION_RATE / 100);
-          appendSyncLog('COMMISSION_SYNCED', `Completed ${bk.customer} (${bk.paymentMode}) — ${peso(comm)}`, { id: bk.id });
-          saveState('COMMISSION_SYNCED', { id: bk.id });
-          renderAll();
-          showToast(`Completed & synced ${peso(comm)}.`, 'success');
-        } else if (editId) {
-          const bk = state.bookings.find((b) => b.id === editId);
-          if (!bk) return;
-          document.getElementById('booking-id').value = bk.id;
-          document.getElementById('booking-customer').value = bk.customer;
-          document.getElementById('booking-service').value = bk.service;
-          document.getElementById('booking-price').value = bk.price;
-          document.getElementById('booking-datetime').value = bk.datetime;
-          document.getElementById('booking-employee').value = bk.employeeId;
-          document.getElementById('booking-comm-rate').value = FIXED_COMMISSION_RATE;
-          document.getElementById('booking-period').value = bk.periodId || '';
-          document.getElementById('booking-status').value = bk.status;
-          bookingFormPanel.classList.remove('hidden');
-        } else if (delId) {
-          state.bookings = state.bookings.filter((b) => b.id !== delId);
-          appendSyncLog('BOOKING_DELETED', `Deleted ${delId}`, { id: delId });
-          saveState('BOOKING_DELETED', { id: delId });
-          renderAll();
+          appendSyncLog(`Completed ${bk.customer}`);
+          saveState(); renderAll();
+        } else if (e.target.dataset.delBooking) {
+          state.bookings = state.bookings.filter((b) => b.id !== e.target.dataset.delBooking);
+          saveState(); renderAll();
         }
       });
-
       document.getElementById('btn-resync-all').addEventListener('click', () => {
-        const completed = state.bookings.filter((b) => b.status === 'Completed');
-        completed.forEach((b) => { b.commRate = FIXED_COMMISSION_RATE; });
         state.sssTableVersion = SSS_TABLE_VERSION;
-        appendSyncLog('RESYNC_ALL', `Re-synced ${completed.length} completed bookings & SSS Circular 2024-006 table.`, {});
-        saveState('RESYNC_ALL', {});
-        renderAll();
-        showToast('Re-synced commissions & SSS 2025 table.', 'success');
+        appendSyncLog('Re-synced commissions & SSS Circular 2024-006 table.');
+        saveState(); renderAll(); showToast('Re-synced.', 'success');
       });
-
-      ['booking-emp-filter', 'booking-period-filter', 'booking-status-filter'].forEach((id) => {
-        document.getElementById(id).addEventListener('change', renderBookings);
-      });
-
-      // Employee & Payroll events
-      const empFormPanel = document.getElementById('emp-form-panel');
-      const empForm = document.getElementById('emp-form');
-      const rolePresetSelect = document.getElementById('emp-role-preset');
-
-      function applyRolePreset(presetKey) {
-        const preset = ROLE_PRESETS[presetKey];
-        if (!preset) return;
-        document.getElementById('emp-role').value = preset.role;
-        document.getElementById('emp-daily-rate').value = preset.dailyRate;
-        document.getElementById('emp-ot-rate').value = preset.otRate;
-        document.getElementById('emp-salary').value = preset.basicSalary;
-      }
-
-      rolePresetSelect.addEventListener('change', () => applyRolePreset(rolePresetSelect.value));
+      ['booking-emp-filter', 'booking-period-filter', 'booking-status-filter'].forEach((id) => document.getElementById(id).addEventListener('change', renderBookings));
 
       document.getElementById('btn-new-employee').addEventListener('click', () => {
         if (!isAdminUnlocked()) return showToast('Unlock Admin PIN first.', 'error');
-        empForm.reset();
+        document.getElementById('emp-form').reset();
         document.getElementById('emp-id').value = '';
-        document.getElementById('emp-comm').value = FIXED_COMMISSION_RATE;
-        rolePresetSelect.value = 'Therapist';
-        applyRolePreset('Therapist');
-        empFormPanel.classList.remove('hidden');
+        document.getElementById('emp-form-panel').classList.remove('hidden');
       });
-
-      document.getElementById('btn-cancel-employee').addEventListener('click', () => empFormPanel.classList.add('hidden'));
-
-      empForm.addEventListener('submit', (e) => {
+      document.getElementById('btn-cancel-employee').addEventListener('click', () => document.getElementById('emp-form-panel').classList.add('hidden'));
+      document.getElementById('emp-role-preset').addEventListener('change', (e) => {
+        const p = ROLE_PRESETS[e.target.value];
+        if (!p) return;
+        document.getElementById('emp-role').value = p.role;
+        document.getElementById('emp-daily-rate').value = p.dailyRate;
+        document.getElementById('emp-ot-rate').value = p.otRate;
+        document.getElementById('emp-salary').value = p.basicSalary;
+      });
+      document.getElementById('emp-form').addEventListener('submit', (e) => {
         e.preventDefault();
-        const id = document.getElementById('emp-id').value || 'emp-' + Date.now();
         const dailyRate = Number(document.getElementById('emp-daily-rate').value) || 0;
-        const record = {
-          id,
+        state.employees.push({
+          id: 'emp-' + Date.now(),
           name: document.getElementById('emp-name').value.trim(),
           role: document.getElementById('emp-role').value.trim(),
           dailyRate,
           otRate: Number(document.getElementById('emp-ot-rate').value) || 0,
-          basicSalary: Number(document.getElementById('emp-salary').value) || +(dailyRate * 26).toFixed(2),
+          basicSalary: Number(document.getElementById('emp-salary').value) || dailyRate * 26,
           defaultCommRate: FIXED_COMMISSION_RATE,
           allowance: Number(document.getElementById('emp-allowance').value) || 0,
           notes: document.getElementById('emp-notes').value.trim(),
-        };
-        const idx = state.employees.findIndex((x) => x.id === id);
-        if (idx >= 0) state.employees[idx] = record;
-        else state.employees.push(record);
-        saveState('EMPLOYEE_SAVED', { id });
-        empFormPanel.classList.add('hidden');
-        renderAll();
-        showToast('Employee saved.', 'success');
+        });
+        saveState(); document.getElementById('emp-form-panel').classList.add('hidden'); renderAll();
       });
 
       document.getElementById('att-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const empId = document.getElementById('att-employee').value;
-        if (!empId) return;
-        const key = `${state.activePeriodId || 'all'}:${empId}`;
-        state.attendance[key] = {
+        state.attendance[`${state.activePeriodId || 'all'}:${empId}`] = {
           lwp: Number(document.getElementById('att-lwp').value) || 0,
           lwop: Number(document.getElementById('att-lwop').value) || 0,
           otHours: Number(document.getElementById('att-ot').value) || 0,
         };
-        saveState('ATTENDANCE_SAVED', { empId });
-        renderPayroll();
-        showToast('Attendance saved.', 'success');
+        saveState(); renderPayroll(); showToast('Attendance saved.', 'success');
       });
 
       document.getElementById('adj-form').addEventListener('submit', (e) => {
         e.preventDefault();
-        const empId = document.getElementById('adj-employee').value;
-        if (!empId) return;
         state.adjustments.push({
           id: 'adj-' + Date.now(),
-          employeeId: empId,
+          employeeId: document.getElementById('adj-employee').value,
           periodId: state.activePeriodId || null,
           label: document.getElementById('adj-label').value.trim(),
           amount: Number(document.getElementById('adj-amount').value) || 0,
         });
-        saveState('ADJ_SAVED', { empId });
-        e.target.reset();
-        renderPayroll();
-        showToast('Adjustment added.', 'success');
+        saveState(); e.target.reset(); renderPayroll(); showToast('Adjustment added.', 'success');
       });
 
-      document.getElementById('active-period-select').addEventListener('change', (e) => {
-        state.activePeriodId = e.target.value;
-        saveState('PERIOD_CHANGED', { periodId: state.activePeriodId });
-        renderPayroll();
-      });
-
+      document.getElementById('active-period-select').addEventListener('change', (e) => { state.activePeriodId = e.target.value; saveState(); renderPayroll(); });
       document.getElementById('btn-new-period').addEventListener('click', () => {
         const label = prompt('Enter pay period label (e.g. 2026-02):');
         if (!label) return;
         const id = 'period-' + label.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-');
-        if (!state.payPeriods.some((p) => p.id === id)) {
-          state.payPeriods.unshift({ id, label: label.trim() });
-        }
-        state.activePeriodId = id;
-        saveState('PERIOD_ADDED', { id });
-        renderAll();
+        if (!state.payPeriods.some((p) => p.id === id)) state.payPeriods.unshift({ id, label: label.trim() });
+        state.activePeriodId = id; saveState(); renderAll();
       });
 
       document.getElementById('payroll-list').addEventListener('click', (e) => {
-        const editId = e.target.dataset.editEmp;
-        const delId = e.target.dataset.delEmp;
-        const payslipId = e.target.dataset.payslip;
-
-        if (editId) {
-          const emp = state.employees.find((x) => x.id === editId);
-          if (!emp) return;
-          document.getElementById('emp-id').value = emp.id;
-          document.getElementById('emp-name').value = emp.name;
-          rolePresetSelect.value = ROLE_PRESETS[emp.role] ? emp.role : 'Custom';
-          document.getElementById('emp-role').value = emp.role;
-          document.getElementById('emp-daily-rate').value = emp.dailyRate ?? 660;
-          document.getElementById('emp-ot-rate').value = emp.otRate ?? 102;
-          document.getElementById('emp-salary').value = emp.basicSalary ?? 17160;
-          document.getElementById('emp-comm').value = FIXED_COMMISSION_RATE;
-          document.getElementById('emp-allowance').value = emp.allowance || 0;
-          document.getElementById('emp-notes').value = emp.notes || '';
-          empFormPanel.classList.remove('hidden');
-        } else if (delId) {
-          state.employees = state.employees.filter((x) => x.id !== delId);
-          saveState('EMPLOYEE_DELETED', { id: delId });
-          renderAll();
-        } else if (payslipId) {
-          const emp = state.employees.find((x) => x.id === payslipId);
-          if (!emp) return;
-          const p = computePayroll(emp, state.activePeriodId);
-          document.getElementById('print-area').innerHTML = `
-            <div class="border-b pb-2 flex justify-between">
-              <div>
-                <div class="font-extrabold text-base">${escapeHtml(state.business.name)}</div>
-                <div class="text-slate-500">Payslip — ${escapeHtml(emp.name)} (${escapeHtml(emp.role)})</div>
-              </div>
-              <div class="text-right text-slate-500">Period: ${escapeHtml(state.activePeriodId)}</div>
-            </div>
-            <div class="grid grid-cols-2 gap-2 tabular-nums">
-              <div>Base Salary (after LWOP): <strong>${peso(p.basePay)}</strong></div>
-              <div>LWOP Deduction: <strong>-${peso(p.lwopDeduction)}</strong></div>
-              <div>OT Pay (${p.att.otHours || 0}h): <strong>${peso(p.otPay)}</strong></div>
-              <div>Commission (5%): <strong>${peso(p.syncedComm)}</strong></div>
-              <div>Allowance: <strong>${peso(p.allowance)}</strong></div>
-              <div>Adjustments: <strong>${peso(p.adjTotal)}</strong></div>
-              <div>SSS (Cir. 2024-006, ${escapeHtml(p.sssBracket.label)}): <strong>-${peso(p.sss)}</strong></div>
-              <div>PhilHealth (2.5%): <strong>-${peso(p.philHealth)}</strong></div>
-              <div>Pag-IBIG (₱200): <strong>-${peso(p.pagIbig)}</strong></div>
-              <div>Withholding Tax: <strong>-${peso(p.withholdingTax)}</strong></div>
-            </div>
-            <div class="border-t pt-2 flex justify-between text-sm font-extrabold text-emerald-700">
-              <span>NET PAY</span>
-              <span class="tabular-nums">${peso(p.netPay)}</span>
-            </div>
-          `;
-          document.getElementById('payslip-modal').classList.remove('hidden');
-        }
+        const id = e.target.dataset.payslip;
+        if (!id) return;
+        const emp = state.employees.find((x) => x.id === id);
+        if (!emp) return;
+        const p = computePayroll(emp, state.activePeriodId);
+        document.getElementById('print-area').innerHTML = `
+          <div class="border-b pb-2 flex justify-between">
+            <div><div class="font-extrabold text-base">${escapeHtml(state.business.name)}</div><div class="text-slate-500">Payslip — ${escapeHtml(emp.name)}</div></div>
+            <div class="text-slate-500">Period: ${escapeHtml(state.activePeriodId)}</div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 tabular-nums">
+            <div>Base Salary: <strong>${peso(p.basePay)}</strong></div>
+            <div>OT Pay: <strong>${peso(p.otPay)}</strong></div>
+            <div>Commission (5%): <strong>${peso(p.syncedComm)}</strong></div>
+            <div>Adjustments: <strong>${peso(p.adjTotal)}</strong></div>
+            <div>SSS (${escapeHtml(p.sssBracket.label)}): <strong>-${peso(p.sss)}</strong></div>
+            <div>PhilHealth (2.5%): <strong>-${peso(p.philHealth)}</strong></div>
+            <div>Pag-IBIG (₱200): <strong>-${peso(p.pagIbig)}</strong></div>
+            <div>Withholding Tax: <strong>-${peso(p.withholdingTax)}</strong></div>
+          </div>
+          <div class="border-t pt-2 flex justify-between text-sm font-extrabold text-emerald-700"><span>NET PAY</span><span class="tabular-nums">${peso(p.netPay)}</span></div>`;
+        document.getElementById('payslip-modal').classList.remove('hidden');
       });
 
       document.getElementById('btn-print-payslip').addEventListener('click', () => window.print());
       document.getElementById('btn-close-payslip').addEventListener('click', () => document.getElementById('payslip-modal').classList.add('hidden'));
 
-      // Admin PIN & Tabs
       document.getElementById('admin-pin-form').addEventListener('submit', (e) => {
         e.preventDefault();
-        const entered = document.getElementById('admin-pin-input').value.trim();
-        if (entered === getAdminPin()) {
+        if (document.getElementById('admin-pin-input').value.trim() === getAdminPin()) {
           writeStorage(window.sessionStorage, ADMIN_SESSION_KEY, '1');
           document.getElementById('admin-pin-input').value = '';
-          if (standaloneApp === 'payroll') {
-            // Ensure standalone payroll view re-renders unlocked state
-            viewMode = 'payroll';
-          } else {
-            viewMode = standaloneApp === 'booking' ? 'booking' : 'split';
-          }
-          renderAll();
-          showToast('Admin access unlocked.', 'success');
-        } else {
-          showToast('Incorrect Admin PIN.', 'error');
-        }
+          viewMode = standaloneApp === 'payroll' ? 'payroll' : 'split';
+          renderAll(); showToast('Admin unlocked.', 'success');
+        } else showToast('Incorrect Admin PIN.', 'error');
       });
 
       document.getElementById('btn-admin-toggle').addEventListener('click', () => {
         if (isAdminUnlocked()) {
           removeStorage(window.sessionStorage, ADMIN_SESSION_KEY);
-          if (hasAdminUrlFlag()) {
-            const url = new URL(window.location.href);
-            url.searchParams.delete('role');
-            if (window.location.hash) {
-              url.hash = window.location.hash.replace(/#?&?role=admin/i, '');
-            }
-            window.history.replaceState({}, '', url.toString());
-          }
           viewMode = standaloneApp === 'customer' ? 'customer' : 'booking';
-          renderAll();
-          showToast('Admin locked.', 'info');
+          renderAll(); showToast('Admin locked.', 'info');
         } else {
-          viewMode = 'payroll';
-          renderAll();
-          const pinInput = document.getElementById('admin-pin-input');
-          if (pinInput) {
-            pinInput.focus();
-            showToast('Enter Admin PIN to unlock.', 'info');
-          }
+          viewMode = 'payroll'; renderAll();
+          document.getElementById('admin-pin-input')?.focus();
         }
       });
 
       document.querySelectorAll('.mode-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           if (standaloneApp) return;
-          if (btn.dataset.mode === 'payroll' && !isAdminUnlocked()) {
-            return showToast('Unlock Admin PIN to view Payroll.', 'error');
-          }
-          viewMode = btn.dataset.mode;
-          applyViewMode();
+          if (btn.dataset.mode === 'payroll' && !isAdminUnlocked()) return showToast('Unlock Admin PIN first.', 'error');
+          viewMode = btn.dataset.mode; applyViewMode();
         });
       });
 
       document.getElementById('btn-open-tabs').addEventListener('click', () => {
         const baseUrl = new URL('./booksync-paypulse-ph.html', window.location.href).href;
-        const winCustomer = window.open(`${baseUrl}?app=customer`, '_blank', 'noopener');
-        const winAdmin = window.open(`${baseUrl}?app=payroll&role=admin`, '_blank', 'noopener');
-        if (!winCustomer && !winAdmin) {
-          return showToast('Popup blocked. Allow popups or copy the URLs directly.', 'error');
-        }
-        showToast('Opened Customer & Admin Payroll tabs.', 'success');
+        window.open(`${baseUrl}?app=customer`, '_blank', 'noopener');
+        window.open(`${baseUrl}?app=payroll&role=admin`, '_blank', 'noopener');
       });
 
       renderAll();
