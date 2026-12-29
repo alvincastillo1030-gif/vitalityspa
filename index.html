@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <base href="./" />
-  <title>Vitality Massage and Spa — Booking & PH Payroll</title>
+  <title>Vitality Massage and Spa — Booking</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -505,6 +504,15 @@
         try { if (storage) { const v = storage.getItem(key); if (v !== null) return v; } } catch {}
         return memoryStorage.has(key) ? memoryStorage.get(key) : null;
       }
+      function writeStorage(storage, key, value) {
+        try { if (storage) { storage.setItem(key, value); return; } } catch {}
+        memoryStorage.set(key, value);
+      }
+      function removeStorage(storage, key) {
+        try { if (storage) { storage.removeItem(key); return; } } catch {}
+        memoryStorage.delete(key);
+      }
+
       function getSheetsWebhookUrl() {
         try {
           const params = new URLSearchParams(window.location.search);
@@ -536,14 +544,6 @@
         } catch (err) {
           return { ok: false, error: err?.message || 'Network error' };
         }
-      }
-      function writeStorage(storage, key, value) {
-        try { if (storage) { storage.setItem(key, value); return; } } catch {}
-        memoryStorage.set(key, value);
-      }
-      function removeStorage(storage, key) {
-        try { if (storage) { storage.removeItem(key); return; } } catch {}
-        memoryStorage.delete(key);
       }
 
       function hasAdminUrlFlag() {
@@ -1203,9 +1203,12 @@
       });
 
       document.getElementById('btn-open-tabs').addEventListener('click', () => {
-        const baseUrl = new URL('./booksync-paypulse-ph.html', window.location.href).href;
-        window.open(`${baseUrl}?app=customer`, '_blank', 'noopener');
-        window.open(`${baseUrl}?app=payroll&role=admin`, '_blank', 'noopener');
+        const currentUrl = new URL(window.location.href);
+        currentUrl.search = '?app=customer';
+        const adminUrl = new URL(window.location.href);
+        adminUrl.search = '?app=payroll&role=admin';
+        window.open(currentUrl.toString(), '_blank', 'noopener');
+        window.open(adminUrl.toString(), '_blank', 'noopener');
       });
 
       renderAll();
