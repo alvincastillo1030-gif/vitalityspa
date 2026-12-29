@@ -461,6 +461,72 @@
       const FIXED_COMMISSION_RATE = 5;
       const LOYALTY_PERK_DISCOUNT = 550;
       const PAGIBIG_FIXED_DEDUCTION = 200;
+
+      // SSS Circular No. 2024-006 (Effective January 2025) employee contribution brackets
+      // Format: [maxCompensation, eeRegularSS, eeMPF, erEC]
+      const SSS_2025_TABLE = [
+        [5249.99, 250, 0, 10],
+        [5749.99, 275, 0, 10],
+        [6249.99, 300, 0, 10],
+        [6749.99, 325, 0, 10],
+        [7249.99, 350, 0, 10],
+        [7749.99, 375, 0, 10],
+        [8249.99, 400, 0, 10],
+        [8749.99, 425, 0, 10],
+        [9249.99, 450, 0, 10],
+        [9749.99, 475, 0, 10],
+        [10249.99, 500, 0, 10],
+        [10749.99, 525, 0, 10],
+        [11249.99, 550, 0, 10],
+        [11749.99, 575, 0, 10],
+        [12249.99, 600, 0, 10],
+        [12749.99, 625, 0, 10],
+        [13249.99, 650, 0, 10],
+        [13749.99, 675, 0, 10],
+        [14249.99, 700, 0, 10],
+        [14749.99, 725, 0, 10],
+        [15249.99, 750, 0, 30],
+        [15749.99, 775, 0, 30],
+        [16249.99, 800, 0, 30],
+        [16749.99, 825, 0, 30],
+        [17249.99, 850, 0, 30],
+        [17749.99, 875, 0, 30],
+        [18249.99, 900, 0, 30],
+        [18749.99, 925, 0, 30],
+        [19249.99, 950, 0, 30],
+        [19749.99, 975, 0, 30],
+        [20249.99, 1000, 0, 30],
+        [20749.99, 1000, 25, 30],
+        [21249.99, 1000, 50, 30],
+        [21749.99, 1000, 75, 30],
+        [22249.99, 1000, 100, 30],
+        [22749.99, 1000, 125, 30],
+        [23249.99, 1000, 150, 30],
+        [23749.99, 1000, 175, 30],
+        [24249.99, 1000, 200, 30],
+        [24749.99, 1000, 225, 30],
+        [25249.99, 1000, 250, 30],
+        [25749.99, 1000, 275, 30],
+        [26249.99, 1000, 300, 30],
+        [26749.99, 1000, 325, 30],
+        [27249.99, 1000, 350, 30],
+        [27749.99, 1000, 375, 30],
+        [28249.99, 1000, 400, 30],
+        [28749.99, 1000, 425, 30],
+        [29249.99, 1000, 450, 30],
+        [29749.99, 1000, 475, 30],
+        [30249.99, 1000, 500, 30],
+        [30749.99, 1000, 525, 30],
+        [31249.99, 1000, 550, 30],
+        [31749.99, 1000, 575, 30],
+        [32249.99, 1000, 600, 30],
+        [32749.99, 1000, 625, 30],
+        [33249.99, 1000, 650, 30],
+        [33749.99, 1000, 675, 30],
+        [34249.99, 1000, 700, 30],
+        [34749.99, 1000, 725, 30],
+        [Infinity, 1000, 750, 30],
+      ];
       // Data imported from MEDYO FINAL BOOKING SYSTEM.html
       const SPA_ROOMS = [
         'COUPLES ROOM (Slot 1)',
@@ -806,7 +872,9 @@
 
       function computeSSS(basePay) {
         const base = Math.max(0, Number(basePay) || 0);
-        return +(base * 0.05).toFixed(2);
+        if (base <= 0) return 0;
+        const row = SSS_2025_TABLE.find(([maxComp]) => base <= maxComp) || SSS_2025_TABLE[SSS_2025_TABLE.length - 1];
+        return +(row[1] + row[2]).toFixed(2);
       }
 
       function computePhilHealth(basePay) {
@@ -1211,7 +1279,7 @@
                 <div class="bg-white p-2 rounded-lg border border-slate-200/70">Base: <strong>${peso(p.basePay)}</strong></div>
                 <div class="bg-white p-2 rounded-lg border border-slate-200/70">OT (${p.att.otHours || 0}h): <strong>${peso(p.otPay)}</strong></div>
                 <div class="bg-white p-2 rounded-lg border border-slate-200/70">Comm (5%): <strong class="text-indigo-600">${peso(p.syncedComm)}</strong></div>
-                <div class="bg-white p-2 rounded-lg border border-slate-200/70">Statutory/Tax (SSS 5%, PH 2.5%, HDMF ₱200): <strong class="text-rose-600">-${peso(p.statutoryTotal + p.withholdingTax)}</strong></div>
+                <div class="bg-white p-2 rounded-lg border border-slate-200/70">Statutory/Tax (SSS 2025, PH 2.5%, HDMF ₱200): <strong class="text-rose-600">-${peso(p.statutoryTotal + p.withholdingTax)}</strong></div>
                 <div class="bg-emerald-50 p-2 rounded-lg border border-emerald-200">Net Pay: <strong class="text-emerald-700">${peso(p.netPay)}</strong></div>
               </div>
             </div>
@@ -1564,7 +1632,7 @@
               <div>Commission (5%): <strong>${peso(p.syncedComm)}</strong></div>
               <div>Allowance: <strong>${peso(p.allowance)}</strong></div>
               <div>Adjustments: <strong>${peso(p.adjTotal)}</strong></div>
-              <div>SSS (5%): <strong>-${peso(p.sss)}</strong></div>
+              <div>SSS (Cir. 2024-006): <strong>-${peso(p.sss)}</strong></div>
               <div>PhilHealth (2.5%): <strong>-${peso(p.philHealth)}</strong></div>
               <div>Pag-IBIG (₱200): <strong>-${peso(p.pagIbig)}</strong></div>
               <div>Withholding Tax: <strong>-${peso(p.withholdingTax)}</strong></div>
