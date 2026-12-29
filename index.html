@@ -805,18 +805,18 @@
       }
 
       function computeSSS(basePay) {
-        const msc = Math.min(30000, Math.max(4000, Number(basePay) || 0));
-        return +(msc * 0.045).toFixed(2);
+        const base = Math.max(0, Number(basePay) || 0);
+        return +(base * 0.05).toFixed(2);
       }
 
       function computePhilHealth(basePay) {
-        const base = Math.min(100000, Math.max(10000, Number(basePay) || 0));
-        return +((base * 0.05) / 2).toFixed(2);
+        const base = Math.max(0, Number(basePay) || 0);
+        return +(base * 0.025).toFixed(2);
       }
 
       function computePagIbig(basePay) {
-        const base = Math.min(5000, Math.max(0, Number(basePay) || 0));
-        return +(base * 0.02).toFixed(2);
+        const base = Math.max(0, Number(basePay) || 0);
+        return base > 0 ? 200 : 0;
       }
 
       function computeWithholdingTax(monthlyTaxable) {
