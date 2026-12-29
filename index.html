@@ -461,6 +461,7 @@
       const FIXED_COMMISSION_RATE = 5;
       const LOYALTY_PERK_DISCOUNT = 550;
       const PAGIBIG_FIXED_DEDUCTION = 200;
+      const SSS_TABLE_VERSION = '2025-CIR-2024-006';
 
       // SSS Circular No. 2024-006 (Effective January 2025) employee contribution brackets
       // Format: [maxCompensation, eeRegularSS, eeMPF, erEC]
@@ -874,7 +875,8 @@
         const base = Math.max(0, Number(basePay) || 0);
         if (base <= 0) return 0;
         const row = SSS_2025_TABLE.find(([maxComp]) => base <= maxComp) || SSS_2025_TABLE[SSS_2025_TABLE.length - 1];
-        return +(row[1] + row[2]).toFixed(2);
+        // Always return exact SSS Circular No. 2024-006 employee share (Regular SS + MPF)
+        return Number((row[1] + row[2]).toFixed(2));
       }
 
       function getSSSBracketInfo(basePay) {
@@ -1301,6 +1303,7 @@
                 <span>PhilHealth (2.5%): <strong class="text-slate-900">-${peso(p.philHealth)}</strong></span>
                 <span>Pag-IBIG: <strong class="text-slate-900">-${peso(p.pagIbig)}</strong></span>
                 <span>Tax: <strong class="text-slate-900">-${peso(p.withholdingTax)}</strong></span>
+                <span class="text-slate-400">Base: ${peso(p.basePay)}</span>
               </div>
             </div>
           `;
@@ -1498,10 +1501,11 @@
       document.getElementById('btn-resync-all').addEventListener('click', () => {
         const completed = state.bookings.filter((b) => b.status === 'Completed');
         completed.forEach((b) => { b.commRate = FIXED_COMMISSION_RATE; });
-        appendSyncLog('RESYNC_ALL', `Re-synced ${completed.length} completed bookings.`, {});
+        state.sssTableVersion = SSS_TABLE_VERSION;
+        appendSyncLog('RESYNC_ALL', `Re-synced ${completed.length} completed bookings & SSS Circular 2024-006 table.`, {});
         saveState('RESYNC_ALL', {});
         renderAll();
-        showToast('Re-synced commissions.', 'success');
+        showToast('Re-synced commissions & SSS 2025 table.', 'success');
       });
 
       ['booking-emp-filter', 'booking-period-filter', 'booking-status-filter'].forEach((id) => {
