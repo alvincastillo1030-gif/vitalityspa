@@ -450,21 +450,6 @@
         return readStorage(window.localStorage, ADMIN_PIN_KEY) || '2026';
       }
 
-      function hasAdminUrlFlag() {
-        const params = new URLSearchParams(window.location.search);
-        if ((params.get('role') || '').toLowerCase() === 'admin') return true;
-        return /role=admin/i.test(window.location.hash || '');
-      }
-
-      function isAdminUnlocked() {
-        if (hasAdminUrlFlag()) return true;
-        try { return sessionStorage.getItem(ADMIN_SESSION_KEY) === '1'; } catch { return false; }
-      }
-
-      function getAdminPin() {
-        try { return localStorage.getItem(ADMIN_PIN_KEY) || '2026'; } catch { return '2026'; }
-      }
-
       const standaloneApp = getStandaloneAppMode();
       let viewMode = standaloneApp || 'customer';
 
@@ -1343,7 +1328,12 @@
         if (entered === getAdminPin()) {
           writeStorage(window.sessionStorage, ADMIN_SESSION_KEY, '1');
           document.getElementById('admin-pin-input').value = '';
-          viewMode = standaloneApp === 'booking' ? 'booking' : 'split';
+          if (standaloneApp === 'payroll') {
+            // Ensure standalone payroll view re-renders unlocked state
+            viewMode = 'payroll';
+          } else {
+            viewMode = standaloneApp === 'booking' ? 'booking' : 'split';
+          }
           renderAll();
           showToast('Admin access unlocked.', 'success');
         } else {
