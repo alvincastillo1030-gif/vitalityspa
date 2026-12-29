@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <base href="./" />
-  <title>Vitality Massage and Spa — Booking & PH Payroll</title>
+  <title>Vitality Massage and Spa</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -78,6 +78,7 @@
           <div>
             <label for="cust-channel" class="block text-[11px] font-semibold text-slate-600 mb-1">Reservation Channel</label>
             <select id="cust-channel" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white">
+              <option value=""></option>
               <option value="FACEBOOK">FACEBOOK</option>
               <option value="MOBILE NUMBER">MOBILE NUMBER</option>
               <option value="WALK-IN">WALK-IN</option>
@@ -87,7 +88,7 @@
           <div>
             <label for="cust-status" class="block text-[11px] font-semibold text-slate-600 mb-1">Status</label>
             <select id="cust-status" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white">
-              <option value=>BLANK</option>
+              <option value=""></option>
               <option value="RESERVED">RESERVED</option>
               <option value="ONGOING">ONGOING</option>
               <option value="COMPLETED">COMPLETED</option>
@@ -97,7 +98,7 @@
           <div>
             <label for="cust-payment" class="block text-[11px] font-semibold text-slate-600 mb-1">Payment Method</label>
             <select id="cust-payment" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white">
-              <option value="">Pending / Blank</option>
+              <option value=""></option>
               <option value="CASH">CASH</option>
               <option value="GCASH">GCASH</option>
               <option value="MAYA">MAYA</option>
@@ -108,6 +109,7 @@
           <div>
             <label for="cust-loyalty" class="block text-[11px] font-semibold text-slate-600 mb-1">Perks / Loyalty Card</label>
             <select id="cust-loyalty" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white">
+              <option value=""></option>
               <option value="None">None</option>
               <option value="AVAILED">AVAILED (-₱550)</option>
             </select>
@@ -153,14 +155,14 @@
         <div id="cust-summary-card" class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-1.5 text-xs">
           <div class="flex items-center justify-between">
             <span class="font-bold text-slate-700">Appointment Summary</span>
-            <span id="cust-sum-status" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">RESERVED</span>
+            <span id="cust-sum-status" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">—</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-[11px] text-slate-600 tabular-nums">
             <div>Client: <strong id="cust-sum-name" class="text-slate-900">—</strong></div>
             <div>Contact: <strong id="cust-sum-contact" class="text-slate-900">—</strong></div>
-            <div>Channel: <strong id="cust-sum-channel" class="text-slate-900">FACEBOOK</strong></div>
-            <div>Payment: <strong id="cust-sum-payment" class="text-slate-900">Pending / Blank</strong></div>
-            <div>Loyalty Perk: <strong id="cust-sum-loyalty" class="text-slate-900">None</strong></div>
+            <div>Channel: <strong id="cust-sum-channel" class="text-slate-900">—</strong></div>
+            <div>Payment: <strong id="cust-sum-payment" class="text-slate-900">—</strong></div>
+            <div>Loyalty Perk: <strong id="cust-sum-loyalty" class="text-slate-900">—</strong></div>
             <div>Therapist: <strong id="cust-sum-therapist" class="text-slate-900">—</strong></div>
             <div class="sm:col-span-2">Schedule: <strong id="cust-sum-schedule" class="text-slate-900">—</strong></div>
           </div>
@@ -463,8 +465,8 @@
       const LOYALTY_PERK_DISCOUNT = 550;
       const PAGIBIG_FIXED_DEDUCTION = 200;
       const SSS_TABLE_VERSION = '2025-CIR-2024-006';
-
-      // SSS Circular No. 2024-006 (Effective January 2025): [maxComp, eeRegularSS, eeMPF, erEC]
+      const SHEETS_WEBHOOK_KEY = 'vitality_sheets_webhook_url_v1';
+      const DEFAULT_SHEETS_WEBHOOK_URL = '';
       const SSS_2025_TABLE = [
         [5249.99, 250, 0, 10], [5749.99, 275, 0, 10], [6249.99, 300, 0, 10], [6749.99, 325, 0, 10],
         [7249.99, 350, 0, 10], [7749.99, 375, 0, 10], [8249.99, 400, 0, 10], [8749.99, 425, 0, 10],
@@ -479,40 +481,61 @@
         [25249.99, 1000, 250, 30], [25749.99, 1000, 275, 30], [26249.99, 1000, 300, 30], [26749.99, 1000, 325, 30],
         [27249.99, 1000, 350, 30], [27749.99, 1000, 375, 30], [28249.99, 1000, 400, 30], [28749.99, 1000, 425, 30],
         [29249.99, 1000, 450, 30], [29749.99, 1000, 475, 30], [30249.99, 1000, 500, 30], [30749.99, 1000, 525, 30],
-        [31249.99, 1000, 550, 30], [31749.99, 1000, 575, 30], [32249.99, 1000, 600, 30], [32749.99, 1000, 625, 30],
-        [33249.99, 1000, 650, 30], [33749.99, 1000, 675, 30], [34249.99, 1000, 700, 30], [34749.99, 1000, 725, 30],
+        [34249.99, 1000, 700, 30], [34749.99, 1000, 725, 30],
         [Infinity, 1000, 750, 30],
       ];
-
-      const SPA_THERAPISTS = ['Lenny', 'Nyll', 'Marj', 'Lyn', 'Rena', 'Shai', 'Che', 'Alice', 'Berna', 'Kim'];
-
-      const SPA_SERVICES = [
-        { id: 'srv-foot-arms-head', name: 'Foot, Arms & Head Massage', price: 600, prices: { 60: 600, 90: 900, 120: 1200 }, commRate: FIXED_COMMISSION_RATE },
-        { id: 'srv-foot-reflex', name: 'Foot Massage / Reflexology', price: 600, prices: { 60: 600, 90: 900, 120: 1200 }, commRate: FIXED_COMMISSION_RATE },
-        { id: 'srv-swedish', name: 'Swedish Massage', price: 600, prices: { 60: 600, 90: 900, 120: 1200 }, commRate: FIXED_COMMISSION_RATE },
-        { id: 'srv-hot-oil', name: 'Hot Oil Massage', price: 650, prices: { 60: 650, 90: 950, 120: 1250 }, commRate: FIXED_COMMISSION_RATE },
-        { id: 'srv-combo', name: 'Combination Massage', price: 650, prices: { 60: 650, 90: 950, 120: 1250 }, commRate: FIXED_COMMISSION_RATE },
-        { id: 'srv-thai', name: 'Thai Massage (Dry/ with Oil)', price: 650, prices: { 60: 650, 90: 950, 120: 1250 }, commRate: FIXED_COMMISSION_RATE },
-        { id: 'srv-shiatsu', name: 'Shiatsu (Dry Massage)', price: 650, prices: { 60: 650, 90: 950, 120: 1250 }, commRate: FIXED_COMMISSION_RATE },
-        { id: 'srv-ear-candling', name: 'Ear Candling w/ Massage', price: 1100, prices: { 60: null, 90: 1100, 120: 1400 }, commRate: FIXED_COMMISSION_RATE },
-        { id: 'srv-hot-stone', name: 'Hot Stone Massage', price: 1100, prices: { 60: null, 90: 1100, 120: 1400 }, commRate: FIXED_COMMISSION_RATE },
-        { id: 'srv-ventosa', name: 'Ventosa Cupping Therapy', price: 1100, prices: { 60: null, 90: 1100, 120: 1400 }, commRate: FIXED_COMMISSION_RATE },
-        { id: 'srv-pregnancy', name: 'Pre / Post Pregnancy Massage', price: 1000, prices: { 60: 1000, 90: null, 120: null }, commRate: FIXED_COMMISSION_RATE },
-        { id: 'srv-lymphatic', name: 'Lymphatic Drainage Massage', price: 1000, prices: { 60: 1000, 90: null, 120: null }, commRate: FIXED_COMMISSION_RATE },
-        { id: 'srv-deep-tissue', name: 'Deep Tissue Massage', price: 800, prices: { 60: 800, 90: 1200, 120: 1500 }, commRate: FIXED_COMMISSION_RATE },
-        { id: 'srv-signature', name: 'Vitality Signature Massage', price: 1100, prices: { 60: null, 90: 1100, 120: null }, commRate: FIXED_COMMISSION_RATE },
+      const SPA_THERAPISTS = [
+        'Elena', 'Maya', 'Sofia', 'Chloe', 'Hannah',
+        'Isabella', 'Camille', 'Bianca', 'Nadine', 'Tessa',
       ];
-
+      const SPA_SERVICES = [
+        { id: 'srv-swedish', name: 'Swedish Massage', price: 850, prices: { 60: 850, 90: 1200, 120: 1550 }, commRate: FIXED_COMMISSION_RATE },
+        { id: 'srv-shiatsu', name: 'Shiatsu Massage', price: 900, prices: { 60: 900, 90: 1250, 120: 1600 }, commRate: FIXED_COMMISSION_RATE },
+        { id: 'srv-ventosa', name: 'Ventosa Cupping', price: 950, prices: { 60: 950, 90: 1300, 120: null }, commRate: FIXED_COMMISSION_RATE },
+        { id: 'srv-hotstone', name: 'Hot Stone Therapy', price: 1100, prices: { 60: 1100, 90: 1500, 120: 1900 }, commRate: FIXED_COMMISSION_RATE },
+        { id: 'srv-footspa', name: 'Foot Spa & Reflexology', price: 650, prices: { 60: 650, 90: 950, 120: null }, commRate: FIXED_COMMISSION_RATE },
+      ];
       const ROLE_PRESETS = {
         Therapist: { role: 'Therapist', dailyRate: 660, otRate: 102, basicSalary: 17160 },
         Receptionist: { role: 'Receptionist', dailyRate: 600, otRate: 90, basicSalary: 15600 },
         Manager: { role: 'Manager', dailyRate: 950, otRate: 145, basicSalary: 24700 },
       };
-
       const memoryStorage = new Map();
       function readStorage(storage, key) {
-        try { if (storage) return storage.getItem(key); } catch {}
+        try { if (storage) { const v = storage.getItem(key); if (v !== null) return v; } } catch {}
         return memoryStorage.has(key) ? memoryStorage.get(key) : null;
+      }
+      function getSheetsWebhookUrl() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const qUrl = (params.get('sheetsUrl') || '').trim();
+          if (qUrl) {
+            writeStorage(window.localStorage, SHEETS_WEBHOOK_KEY, qUrl);
+            return qUrl;
+          }
+        } catch {}
+        return (readStorage(window.localStorage, SHEETS_WEBHOOK_KEY) || DEFAULT_SHEETS_WEBHOOK_URL || '').trim();
+      }
+
+      async function syncToGoogleSheets(action, payload) {
+        const url = getSheetsWebhookUrl();
+        if (!url) return { ok: false, skipped: true };
+        try {
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action,
+              timestamp: new Date().toISOString(),
+              business: state.business?.name || 'Vitality Massage and Spa',
+              payload,
+            }),
+          });
+          return { ok: true };
+        } catch (err) {
+          return { ok: false, error: err?.message || 'Network error' };
+        }
       }
       function writeStorage(storage, key, value) {
         try { if (storage) { storage.setItem(key, value); return; } } catch {}
@@ -621,7 +644,7 @@
       let state = loadState();
       const standaloneApp = getStandaloneAppMode();
       const hasAdminLink = hasAdminUrlFlag() || standaloneApp === 'payroll';
-      let viewMode = standaloneApp || (hasAdminUrlFlag() ? 'split' : 'customer');
+      let viewMode = 'customer';
 
       let syncChannel = null;
       try {
@@ -769,7 +792,7 @@
         document.getElementById('booking-service-select').innerHTML = srvOptions;
         const custTherapistSel = document.getElementById('cust-therapist');
         const prevCustEmp = custTherapistSel.value;
-        custTherapistSel.innerHTML = empOptions;
+        custTherapistSel.innerHTML = `<option value=""></option>` + empOptions;
         if (prevCustEmp && state.employees.some((e) => e.id === prevCustEmp)) custTherapistSel.value = prevCustEmp;
 
         document.getElementById('active-period-select').innerHTML = state.payPeriods.map((p) => `<option value="${escapeHtml(p.id)}" ${p.id === state.activePeriodId ? 'selected' : ''}>${escapeHtml(p.label)}</option>`).join('');
@@ -791,7 +814,7 @@
         const slots = getCustomerTimeSlots();
         const slotSelect = document.getElementById('cust-timeslot');
         const prevSlot = slotSelect.value;
-        slotSelect.innerHTML = slots.map((s) => `<option value="${s.value}">${s.label}</option>`).join('');
+        slotSelect.innerHTML = `<option value=""></option>` + slots.map((s) => `<option value="${s.value}">${s.label}</option>`).join('');
         if (prevSlot && slots.some((s) => s.value === prevSlot)) slotSelect.value = prevSlot;
 
         const dateInput = document.getElementById('cust-date');
@@ -808,7 +831,7 @@
         const totalEl = document.getElementById('cust-total-price');
 
         const prevSrvId = srvSelect.value;
-        srvSelect.innerHTML = state.services.map((srv) => `<option value="${escapeHtml(srv.id)}">${escapeHtml(srv.name)}</option>`).join('');
+        srvSelect.innerHTML = `<option value=""></option>` + state.services.map((srv) => `<option value="${escapeHtml(srv.id)}">${escapeHtml(srv.name)}</option>`).join('');
         if (prevSrvId && state.services.some((s) => s.id === prevSrvId)) srvSelect.value = prevSrvId;
 
         const getPrice = (srv, dur) => {
@@ -818,30 +841,38 @@
         };
 
         const sync = () => {
-          const srv = state.services.find((s) => s.id === srvSelect.value) || state.services[0];
+          const srv = state.services.find((s) => s.id === srvSelect.value) || null;
           const avail = [60, 90, 120].filter((d) => !srv || !srv.prices || (srv.prices[d] !== null && srv.prices[d] !== undefined));
           const list = avail.length ? avail : [60, 90, 120];
           const prevDur = Number(durSelect.value);
-          durSelect.innerHTML = list.map((d) => `<option value="${d}">${d} mins — ${peso(getPrice(srv, d))}</option>`).join('');
+          durSelect.innerHTML = `<option value=""></option>` + list.map((d) => `<option value="${d}">${d} mins — ${peso(getPrice(srv, d))}</option>`).join('');
           if (list.includes(prevDur)) durSelect.value = String(prevDur);
 
-          const dur = Number(durSelect.value) || list[0];
-          const unitPrice = getPrice(srv, dur);
-          const loyaltyAvailed = document.getElementById('cust-loyalty').value === 'AVAILED';
+          const dur = Number(durSelect.value) || 0;
+          const unitPrice = srv && dur ? getPrice(srv, dur) : 0;
+          const loyaltyVal = document.getElementById('cust-loyalty').value || '';
+          const loyaltyAvailed = loyaltyVal === 'AVAILED';
           const netTotal = Math.max(0, unitPrice - (loyaltyAvailed ? Math.min(unitPrice, LOYALTY_PERK_DISCOUNT) : 0));
-          priceEl.textContent = `${peso(unitPrice)} (${dur} mins)`;
+          priceEl.textContent = srv && dur ? `${peso(unitPrice)} (${dur} mins)` : '₱0.00';
           totalEl.textContent = loyaltyAvailed ? `Total: ${peso(netTotal)} (-₱550 Perk)` : `Total: ${peso(netTotal)}`;
 
           const emp = state.employees.find((e) => e.id === custTherapistSel.value);
           const slotObj = slots.find((s) => s.value === slotSelect.value);
+          const channelVal = document.getElementById('cust-channel').value || '';
+          const statusVal = document.getElementById('cust-status').value || '';
+          const paymentVal = document.getElementById('cust-payment').value || '';
+
           document.getElementById('cust-sum-name').textContent = (document.getElementById('cust-name').value || '').trim() || '—';
           document.getElementById('cust-sum-contact').textContent = (document.getElementById('cust-contact').value || '').trim() || '—';
-          document.getElementById('cust-sum-channel').textContent = document.getElementById('cust-channel').value || 'FACEBOOK';
-          document.getElementById('cust-sum-status').textContent = document.getElementById('cust-status').value || 'RESERVED';
-          document.getElementById('cust-sum-payment').textContent = document.getElementById('cust-payment').value || 'Pending / Blank';
-          document.getElementById('cust-sum-loyalty').textContent = loyaltyAvailed ? 'AVAILED (-₱550)' : 'None';
-          document.getElementById('cust-sum-therapist').textContent = emp ? `${emp.name} (${emp.role})` : 'Any Therapist';
-          document.getElementById('cust-sum-schedule').textContent = `${dateInput.value || '—'} • ${slotObj ? slotObj.label : slotSelect.value}`;
+          document.getElementById('cust-sum-channel').textContent = channelVal || '—';
+          const sumStatusEl = document.getElementById('cust-sum-status');
+          sumStatusEl.textContent = statusVal || '—';
+          sumStatusEl.classList.toggle('opacity-60', !statusVal);
+          document.getElementById('cust-sum-payment').textContent = paymentVal || '—';
+          document.getElementById('cust-sum-loyalty').textContent = loyaltyVal === 'AVAILED' ? 'AVAILED (-₱550)' : (loyaltyVal || '—');
+          document.getElementById('cust-sum-therapist').textContent = emp ? `${emp.name} (${emp.role})` : '—';
+          const scheduleParts = [dateInput.value || '', slotObj ? slotObj.label : slotSelect.value, srv ? srv.name : '', dur ? `${dur}m` : ''].filter(Boolean);
+          document.getElementById('cust-sum-schedule').textContent = scheduleParts.length ? scheduleParts.join(' • ') : '—';
         };
 
         ['cust-name', 'cust-contact', 'cust-channel', 'cust-status', 'cust-payment', 'cust-loyalty', 'cust-therapist', 'cust-date', 'cust-timeslot', 'cust-service-select', 'cust-duration-select'].forEach((id) => {
@@ -956,8 +987,20 @@
           periodId: state.activePeriodId || null,
           status: statusRaw === 'COMPLETED' ? 'Completed' : statusRaw === 'CANCELLED' ? 'Cancelled' : 'Pending',
         });
+        const createdBooking = state.bookings[0];
         appendSyncLog(`${customerName} booked ${srv.name} (${dur}m) with ${emp ? emp.name : 'staff'} (${peso(total)})`);
         saveState();
+        syncToGoogleSheets('CREATE_BOOKING', {
+          ...createdBooking,
+          therapistName: emp ? emp.name : 'Any Therapist',
+          grossPrice: gross,
+          loyaltyDiscount: loyalty === 'AVAILED' ? Math.min(gross, LOYALTY_PERK_DISCOUNT) : 0,
+        }).then((res) => {
+          if (res.ok) {
+            appendSyncLog(`Sent booking ${createdBooking.id} to Google Sheets.`);
+            renderBookings();
+          }
+        });
         document.getElementById('cust-booking-status').textContent = `Booked ${srv.name} (${dur}m) for ${dateVal} (${slotObj ? slotObj.label : slotVal}).`;
         e.target.reset();
         renderAll();
@@ -1027,7 +1070,14 @@
       document.getElementById('btn-resync-all').addEventListener('click', () => {
         state.sssTableVersion = SSS_TABLE_VERSION;
         appendSyncLog('Re-synced commissions & SSS Circular 2024-006 table.');
-        saveState(); renderAll(); showToast('Re-synced.', 'success');
+        saveState();
+        syncToGoogleSheets('SYNC_SNAPSHOT', {
+          activePeriodId: state.activePeriodId,
+          bookingsCount: state.bookings.length,
+          bookings: state.bookings,
+        });
+        renderAll();
+        showToast('Re-synced.', 'success');
       });
       ['booking-emp-filter', 'booking-period-filter', 'booking-status-filter'].forEach((id) => document.getElementById(id).addEventListener('change', renderBookings));
 
