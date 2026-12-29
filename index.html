@@ -454,13 +454,13 @@
 
   <script>
     (() => {
-      const STORAGE_KEY = 'vitality_spa_booking_payroll_v1';
+      const STORAGE_KEY = 'vitality_spa_booking_payroll_v2';
       const CHANNEL_NAME = 'vitality_spa_sync_channel_v1';
       const ADMIN_PIN_KEY = 'vitality_admin_pin_v1';
       const ADMIN_SESSION_KEY = 'vitality_admin_unlocked_v1';
       const FIXED_COMMISSION_RATE = 5;
       const LOYALTY_PERK_DISCOUNT = 550;
-
+      const PAGIBIG_FIXED_DEDUCTION = 200;
       // Data imported from MEDYO FINAL BOOKING SYSTEM.html
       const SPA_ROOMS = [
         'COUPLES ROOM (Slot 1)',
@@ -816,7 +816,7 @@
 
       function computePagIbig(basePay) {
         const base = Math.max(0, Number(basePay) || 0);
-        return base > 0 ? 200 : 0;
+        return base > 0 ? PAGIBIG_FIXED_DEDUCTION : 0;
       }
 
       function computeWithholdingTax(monthlyTaxable) {
@@ -1211,7 +1211,7 @@
                 <div class="bg-white p-2 rounded-lg border border-slate-200/70">Base: <strong>${peso(p.basePay)}</strong></div>
                 <div class="bg-white p-2 rounded-lg border border-slate-200/70">OT (${p.att.otHours || 0}h): <strong>${peso(p.otPay)}</strong></div>
                 <div class="bg-white p-2 rounded-lg border border-slate-200/70">Comm (5%): <strong class="text-indigo-600">${peso(p.syncedComm)}</strong></div>
-                <div class="bg-white p-2 rounded-lg border border-slate-200/70">Statutory/Tax: <strong class="text-rose-600">-${peso(p.statutoryTotal + p.withholdingTax)}</strong></div>
+                <div class="bg-white p-2 rounded-lg border border-slate-200/70">Statutory/Tax (SSS 5%, PH 2.5%, HDMF ₱200): <strong class="text-rose-600">-${peso(p.statutoryTotal + p.withholdingTax)}</strong></div>
                 <div class="bg-emerald-50 p-2 rounded-lg border border-emerald-200">Net Pay: <strong class="text-emerald-700">${peso(p.netPay)}</strong></div>
               </div>
             </div>
@@ -1564,9 +1564,9 @@
               <div>Commission (5%): <strong>${peso(p.syncedComm)}</strong></div>
               <div>Allowance: <strong>${peso(p.allowance)}</strong></div>
               <div>Adjustments: <strong>${peso(p.adjTotal)}</strong></div>
-              <div>SSS: <strong>-${peso(p.sss)}</strong></div>
-              <div>PhilHealth: <strong>-${peso(p.philHealth)}</strong></div>
-              <div>Pag-IBIG: <strong>-${peso(p.pagIbig)}</strong></div>
+              <div>SSS (5%): <strong>-${peso(p.sss)}</strong></div>
+              <div>PhilHealth (2.5%): <strong>-${peso(p.philHealth)}</strong></div>
+              <div>Pag-IBIG (₱200): <strong>-${peso(p.pagIbig)}</strong></div>
               <div>Withholding Tax: <strong>-${peso(p.withholdingTax)}</strong></div>
             </div>
             <div class="border-t pt-2 flex justify-between text-sm font-extrabold text-emerald-700">
