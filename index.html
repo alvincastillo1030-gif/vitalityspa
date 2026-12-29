@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vitality Massage and Spa — Booking & PH Payroll</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area { position: fixed; inset: 0; width: 100%; background: #fff; padding: 24px; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+  <!-- Top Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-sm shadow-xs">V</div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="header-biz-name" class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">Vitality Massage and Spa</h1>
+            <span id="standalone-pill" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <div id="mode-switcher" class="hidden bg-slate-100 p-1 rounded-xl border border-slate-200 flex items-center gap-1">
+          <button type="button" data-mode="customer" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold">Customer</button>
+          <button type="button" data-mode="split" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold">Split</button>
+          <button type="button" data-mode="booking" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold">Booking</button>
+          <button type="button" data-mode="payroll" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold">Payroll</button>
+        </div>
+        <button type="button" id="btn-open-tabs" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition">
+          Open 2 Tabs
+        </button>
+        <button type="button" id="btn-admin-toggle" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition">
+          Admin Lock
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl text-xs font-semibold text-white shadow-lg"></div>
+
+  <!-- Main Workspace -->
+  <main id="workspace" class="max-w-7xl w-full mx-auto px-4 py-5 grid grid-cols-1 gap-5 flex-1">
+    <!-- CUSTOMER TAB: Clean Booking View (Date/Time, Services & Price Only) -->
+    <section id="app-customer" class="hidden max-w-2xl w-full mx-auto bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">Book an Appointment</h2>
+          <p class="text-xs text-slate-500">Choose your preferred date, time, and spa services.</p>
+        </div>
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Customer View</span>
+      </div>
+
+      <form id="customer-booking-form" class="p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Your Name</label>
+            <input id="cust-name" type="text" required placeholder="Full name" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Date &amp; Time</label>
+            <input id="cust-datetime" type="datetime-local" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white" />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-[11px] font-semibold text-slate-600">Services &amp; Price per Service</label>
+            <span id="cust-total-price" class="text-xs font-extrabold text-emerald-700 tabular-nums">Total: ₱0.00</span>
+          </div>
+          <div id="cust-services-list" class="border border-slate-200 rounded-xl divide-y divide-slate-100 bg-slate-50/40"></div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-100">
+          <div id="cust-booking-status" class="text-xs text-emerald-700 font-medium"></div>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+            Confirm Booking
+          </button>
+        </div>
+      </form>
+
+      <div class="px-5 py-4 border-t border-slate-100 bg-slate-50/70">
+        <h3 class="text-xs font-bold text-slate-700 mb-2">Your Scheduled Appointments</h3>
+        <div id="cust-appointments-list" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- APP 1: Booking System (Customer Visible) -->
+    <section id="app-booking" class="bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">Booking System</h2>
+          <p class="text-xs text-slate-500">Schedule appointments. Completed bookings automatically sync 5% fixed commission to payroll.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="btn-toggle-services" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 hover:bg-slate-50 text-slate-700">Services</button>
+          <button type="button" id="btn-resync-all" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700">Re-Sync</button>
+          <button type="button" id="btn-new-booking" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">+ New Booking</button>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-slate-50/70 border-b border-slate-100">
+        <div class="bg-white rounded-xl p-3 border border-slate-200/80">
+          <div class="text-[11px] text-slate-500 font-medium">Completed Revenue</div>
+          <div id="kpi-rev" class="text-sm font-extrabold text-slate-900 tabular-nums mt-0.5">₱0.00</div>
+        </div>
+        <div class="bg-white rounded-xl p-3 border border-slate-200/80">
+          <div class="text-[11px] text-slate-500 font-medium">Synced Comm. (5%)</div>
+          <div id="kpi-comm" class="text-sm font-extrabold text-indigo-600 tabular-nums mt-0.5">₱0.00</div>
+        </div>
+        <div class="bg-white rounded-xl p-3 border border-slate-200/80">
+          <div class="text-[11px] text-slate-500 font-medium">Open Bookings</div>
+          <div id="kpi-open" class="text-sm font-extrabold text-amber-600 tabular-nums mt-0.5">0</div>
+        </div>
+        <div class="bg-white rounded-xl p-3 border border-slate-200/80">
+          <div class="text-[11px] text-slate-500 font-medium">Completed</div>
+          <div id="kpi-done" class="text-sm font-extrabold text-emerald-600 tabular-nums mt-0.5">0</div>
+        </div>
+      </div>
+
+      <!-- Services Drawer -->
+      <div id="services-panel" class="hidden p-4 bg-slate-50 border-b border-slate-200 space-y-3">
+        <form id="service-form" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="service-id" type="hidden" />
+          <input id="service-name" type="text" required placeholder="Service name (e.g. Swedish 60m)" class="px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white" />
+          <input id="service-price" type="number" min="0" step="0.01" required placeholder="Price (₱)" class="px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white tabular-nums" />
+          <button type="submit" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white">Save Service (5%)</button>
+        </form>
+        <div id="services-list" class="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100 text-xs"></div>
+      </div>
+
+      <!-- Booking Form -->
+      <div id="booking-form-panel" class="hidden p-4 bg-emerald-50/50 border-b border-emerald-100">
+        <form id="booking-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <input id="booking-id" type="hidden" />
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Customer Name</label>
+            <input id="booking-customer" type="text" required placeholder="Full name" class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Service Preset</label>
+            <select id="booking-service-select" class="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Service Label</label>
+            <input id="booking-service" type="text" required placeholder="Massage treatment" class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Price (₱)</label>
+            <input id="booking-price" type="number" min="0" step="0.01" required class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Date &amp; Time</label>
+            <input id="booking-datetime" type="datetime-local" required class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Assigned Employee</label>
+            <select id="booking-employee" class="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-white"></select>
+          </div>
+          <div class="grid grid-cols-3 gap-2 sm:col-span-2 lg:col-span-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Comm % (Fixed)</label>
+              <input id="booking-comm-rate" type="number" value="5" readonly disabled class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-100 text-slate-600 tabular-nums cursor-not-allowed" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Pay Period</label>
+              <select id="booking-period" class="w-full px-2 py-1.5 text-xs rounded-xl border border-slate-200 bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Status</label>
+              <select id="booking-status" class="w-full px-2 py-1.5 text-xs rounded-xl border border-slate-200 bg-white">
+                <option value="Pending">Pending</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3 flex items-center justify-end gap-2 pt-1">
+            <button type="button" id="btn-cancel-booking" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-700">Cancel</button>
+            <button type="submit" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">Save Booking</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Filters -->
+      <div class="px-4 py-2.5 border-b border-slate-100 flex flex-wrap items-center gap-2 text-xs bg-white">
+        <select id="booking-emp-filter" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50"></select>
+        <select id="booking-period-filter" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50"></select>
+        <select id="booking-status-filter" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50">
+          <option value="ALL">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="Completed">Completed</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+      </div>
+
+      <!-- Bookings Table -->
+      <div class="overflow-x-auto flex-1">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+            <tr>
+              <th class="py-2.5 px-4 font-semibold">Customer &amp; Service</th>
+              <th class="py-2.5 px-3 font-semibold">Employee</th>
+              <th class="py-2.5 px-3 font-semibold text-right">Price</th>
+              <th class="py-2.5 px-3 font-semibold text-right">Comm (5%)</th>
+              <th class="py-2.5 px-3 font-semibold">Status</th>
+              <th class="py-2.5 px-4 font-semibold text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="bookings-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+
+      <!-- Live Sync Log -->
+      <div class="border-t border-slate-200 bg-slate-50 p-3">
+        <div class="text-[11px] font-bold text-slate-600 mb-1.5">Live Sync Activity</div>
+        <div id="sync-log-body" class="text-[11px] text-slate-500 space-y-1 max-h-24 overflow-y-auto font-mono"></div>
+      </div>
+    </section>
+
+    <!-- APP 2: Employee Records & PH Payroll (Admin Gated) -->
+    <section id="app-payroll" class="bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">Employee Records &amp; PH Payroll</h2>
+          <p class="text-xs text-slate-500">SSS, PhilHealth, Pag-IBIG, TRAIN withholding tax, LWP/LWOP absences, OT &amp; 5% commission.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <select id="active-period-select" class="px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50"></select>
+          <button type="button" id="btn-new-period" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 hover:bg-slate-50">+ Period</button>
+          <button type="button" id="btn-new-employee" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">+ Employee</button>
+        </div>
+      </div>
+
+      <!-- Admin Lock Overlay for Google Sites -->
+      <div id="payroll-admin-gate" class="hidden p-8 text-center space-y-3 bg-slate-50/90 border-b border-slate-200">
+        <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-amber-100 text-amber-800 font-bold text-sm">🔒</div>
+        <h3 class="text-sm font-bold text-slate-900">Admin Access Required</h3>
+        <p class="text-xs text-slate-600 max-w-md mx-auto">
+          Employee Records &amp; PH Payroll are restricted to authorized admins. On Google Sites, keep the Payroll embed on an admin-only page or unlock with the Admin PIN.
+        </p>
+        <form id="admin-pin-form" class="flex items-center justify-center gap-2 max-w-xs mx-auto pt-1">
+          <input id="admin-pin-input" type="password" inputmode="numeric" required placeholder="Enter Admin PIN" class="px-3 py-1.5 text-xs rounded-xl border border-slate-300 bg-white w-36" />
+          <button type="submit" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">Unlock</button>
+        </form>
+        <p class="text-[10px] text-slate-400">Default PIN: <span class="font-mono">2026</span></p>
+      </div>
+
+      <!-- Employee Form -->
+      <div id="emp-form-panel" class="hidden p-4 bg-indigo-50/50 border-b border-indigo-100">
+        <form id="emp-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <input id="emp-id" type="hidden" />
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Employee Name</label>
+            <input id="emp-name" type="text" required placeholder="Full name" class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Position Preset</label>
+            <select id="emp-role-preset" class="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-white">
+              <option value="Therapist">Therapist (₱660/day • ₱102/hr OT)</option>
+              <option value="Receptionist">Receptionist (₱600/day • ₱90/hr OT)</option>
+              <option value="Manager">Manager (₱950/day • ₱145/hr OT)</option>
+              <option value="Custom">Custom</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Position Title</label>
+            <input id="emp-role" type="text" required value="Therapist" class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Daily Rate (₱)</label>
+            <input id="emp-daily-rate" type="number" min="0" step="0.01" value="660" class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">OT Rate / Hr (₱)</label>
+            <input id="emp-ot-rate" type="number" min="0" step="0.01" value="102" class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Monthly Basic (₱)</label>
+            <input id="emp-salary" type="number" min="0" step="0.01" value="17160" class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Default Commission % (Fixed)</label>
+            <input id="emp-comm" type="number" value="5" readonly disabled class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-100 text-slate-600 tabular-nums cursor-not-allowed" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Allowance (₱)</label>
+            <input id="emp-allowance" type="number" min="0" step="0.01" value="0" class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Notes</label>
+            <input id="emp-notes" type="text" placeholder="Optional" class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3 flex items-center justify-end gap-2">
+            <button type="button" id="btn-cancel-employee" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-700">Cancel</button>
+            <button type="submit" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Save Employee</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Attendance & Adjustments Bar -->
+      <div id="payroll-controls" class="p-4 bg-slate-50/70 border-b border-slate-100 grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <form id="att-form" class="bg-white p-3 rounded-xl border border-slate-200 grid grid-cols-2 sm:grid-cols-5 gap-2 items-end">
+          <div class="col-span-2 sm:col-span-2">
+            <label class="block text-[10px] font-semibold text-slate-500 mb-1">Attendance Employee</label>
+            <select id="att-employee" class="w-full px-2 py-1.5 text-xs rounded-lg border border-slate-200"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-1">LWP Days</label>
+            <input id="att-lwp" type="number" min="0" step="0.5" value="0" class="w-full px-2 py-1.5 text-xs rounded-lg border border-slate-200 tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-1">LWOP Days</label>
+            <input id="att-lwop" type="number" min="0" step="0.5" value="0" class="w-full px-2 py-1.5 text-xs rounded-lg border border-slate-200 tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-1">OT Hrs</label>
+            <div class="flex gap-1">
+              <input id="att-ot" type="number" min="0" step="0.5" value="0" class="w-full px-2 py-1.5 text-xs rounded-lg border border-slate-200 tabular-nums" />
+              <button type="submit" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">Save</button>
+            </div>
+          </div>
+        </form>
+
+        <form id="adj-form" class="bg-white p-3 rounded-xl border border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-2 items-end">
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-1">Adj. Employee</label>
+            <select id="adj-employee" class="w-full px-2 py-1.5 text-xs rounded-lg border border-slate-200"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-1">Label</label>
+            <input id="adj-label" type="text" required placeholder="Bonus / Cash Adv" class="w-full px-2 py-1.5 text-xs rounded-lg border border-slate-200" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-1">Amount (±₱)</label>
+            <input id="adj-amount" type="number" step="0.01" required placeholder="-500" class="w-full px-2 py-1.5 text-xs rounded-lg border border-slate-200 tabular-nums" />
+          </div>
+          <button type="submit" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">+ Adj</button>
+        </form>
+      </div>
+
+      <!-- Employee Payroll Cards -->
+      <div id="payroll-list" class="p-4 space-y-3 overflow-y-auto flex-1"></div>
+    </section>
+  </main>
+
+  <!-- Payslip Modal -->
+  <div id="payslip-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div id="print-area" class="space-y-3 text-xs"></div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+        <button type="button" id="btn-print-payslip" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white">Print Payslip</button>
+        <button type="button" id="btn-close-payslip" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-200">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'vitality_spa_booking_payroll_v1';
+      const CHANNEL_NAME = 'vitality_spa_sync_channel_v1';
+      const ADMIN_PIN_KEY = 'vitality_admin_pin_v1';
+      const ADMIN_SESSION_KEY = 'vitality_admin_unlocked_v1';
+      const FIXED_COMMISSION_RATE = 5;
+
+      const ROLE_PRESETS = {
+        Therapist: { role: 'Therapist', dailyRate: 660, otRate: 102, basicSalary: 17160 },
+        Receptionist: { role: 'Receptionist', dailyRate: 600, otRate: 90, basicSalary: 15600 },
+        Manager: { role: 'Manager', dailyRate: 950, otRate: 145, basicSalary: 24700 },
+      };
+
+      const channel = ('BroadcastChannel' in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+      function getStandaloneAppMode() {
+        const params = new URLSearchParams(window.location.search);
+        const qApp = (params.get('app') || '').toLowerCase();
+        if (qApp === 'booking' || qApp === 'payroll' || qApp === 'customer') return qApp;
+        const m = (window.location.hash || '').match(/app=(booking|payroll|customer)/i);
+        return m ? m[1].toLowerCase() : null;
+      }
+
+      function hasAdminUrlFlag() {
+        const params = new URLSearchParams(window.location.search);
+        if ((params.get('role') || '').toLowerCase() === 'admin') return true;
+        return /role=admin/i.test(window.location.hash || '');
+      }
+
+      function isAdminUnlocked() {
+        if (hasAdminUrlFlag()) return true;
+        try { return sessionStorage.getItem(ADMIN_SESSION_KEY) === '1'; } catch { return false; }
+      }
+
+      function getAdminPin() {
+        try { return localStorage.getItem(ADMIN_PIN_KEY) || '2026'; } catch { return '2026'; }
+      }
+
+      const standaloneApp = getStandaloneAppMode();
+      let viewMode = standaloneApp || 'customer';
+
+      function defaultState() {
+        const now = new Date();
+        const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        return {
+          business: { name: 'Vitality Massage and Spa' },
+          payPeriods: [{ id: 'period-' + ym, label: ym }],
+          activePeriodId: 'period-' + ym,
+          services: [
+            { id: 'srv-swedish', name: 'Swedish Massage (60m)', price: 900, commRate: FIXED_COMMISSION_RATE },
+            { id: 'srv-shiatsu', name: 'Shiatsu Therapy (60m)', price: 1000, commRate: FIXED_COMMISSION_RATE },
+          ],
+          employees: [],
+          bookings: [],
+          attendance: {}, // key: `${periodId}:${empId}` -> { lwp, lwop, otHours }
+          adjustments: [],
+          syncLog: [],
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const base = defaultState();
+          return {
+            ...base,
+            ...parsed,
+            business: { ...base.business, ...(parsed.business || {}) },
+            payPeriods: Array.isArray(parsed.payPeriods) && parsed.payPeriods.length ? parsed.payPeriods : base.payPeriods,
+            activePeriodId: parsed.activePeriodId || (parsed.payPeriods?.[0]?.id ?? base.activePeriodId),
+            services: Array.isArray(parsed.services) ? parsed.services.map((s) => ({ ...s, commRate: FIXED_COMMISSION_RATE })) : base.services,
+            employees: Array.isArray(parsed.employees) ? parsed.employees.map((e) => ({ ...e, defaultCommRate: FIXED_COMMISSION_RATE })) : [],
+            bookings: Array.isArray(parsed.bookings) ? parsed.bookings.map((b) => ({ ...b, commRate: FIXED_COMMISSION_RATE })) : [],
+            attendance: parsed.attendance && typeof parsed.attendance === 'object' ? parsed.attendance : {},
+            adjustments: Array.isArray(parsed.adjustments) ? parsed.adjustments : [],
+            syncLog: Array.isArray(parsed.syncLog) ? parsed.syncLog : [],
+          };
+        } catch {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+
+      function appendSyncLog(type, message, payload) {
+        state.syncLog.unshift({
+          ts: new Date().toLocaleTimeString(),
+          type,
+          message,
+          payload,
+        });
+        state.syncLog = state.syncLog.slice(0, 30);
+      }
+
+      function saveState(eventType, payload) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error(err);
+        }
+        if (channel) {
+          channel.postMessage({ type: eventType || 'STATE_SYNC', payload });
+        }
+      }
+
+      if (channel) {
+        channel.onmessage = () => {
+          state = loadState();
+          renderAll();
+        };
+      }
+      window.addEventListener('storage', (e) => {
+        if (e.key === STORAGE_KEY) {
+          state = loadState();
+          renderAll();
+        }
+      });
+
+      function peso(n) {
+        return '₱' + (Number(n) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      function showToast(msg, type = 'info') {
+        const el = document.getElementById('toast');
+        const colors = { success: 'bg-emerald-600', error: 'bg-rose-600', info: 'bg-slate-900' };
+        el.className = `fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl text-xs font-semibold text-white shadow-lg ${colors[type] || colors.info}`;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      // PH Statutory Deductions (Monthly)
+      function computeSSS(monthlySalary) {
+        const msc = Math.min(Math.max(Number(monthlySalary) || 0, 5000), 35000);
+        return +(msc * 0.05).toFixed(2);
+      }
+      function computePhilHealth(monthlySalary) {
+        const base = Math.min(Math.max(Number(monthlySalary) || 0, 10000), 100000);
+        return +((base * 0.05) / 2).toFixed(2);
+      }
+      function computePagIbig(monthlySalary) {
+        const base = Math.min(Number(monthlySalary) || 0, 10000);
+        return +(base * 0.02).toFixed(2);
+      }
+      function computeWithholdingTax(taxableMonthly) {
+        const t = Math.max(0, Number(taxableMonthly) || 0);
+        if (t <= 20833) return 0;
+        if (t <= 33332) return +((t - 20833) * 0.15).toFixed(2);
+        if (t <= 66666) return +(1875 + (t - 33333) * 0.20).toFixed(2);
+        if (t <= 166666) return +(8541.67 + (t - 66667) * 0.25).toFixed(2);
+        if (t <= 666666) return +(33541.67 + (t - 166667) * 0.30).toFixed(2);
+        return +(183541.67 + (t - 666667) * 0.35).toFixed(2);
+      }
+
+      function getCompletedBookingsForEmployee(empId, periodId) {
+        return state.bookings.filter((b) => {
+          if (b.employeeId !== empId || b.status !== 'Completed') return false;
+          if (!periodId) return true;
+          return (b.periodId || null) === periodId;
+        });
+      }
+
+      function getAdjustmentsForEmployee(empId, periodId) {
+        return state.adjustments.filter((a) => {
+          if (a.employeeId !== empId) return false;
+          if (!periodId) return true;
+          return (a.periodId || null) === periodId;
+        });
+      }
+
+      function computePayroll(emp, periodId) {
+        const attKey = `${periodId || 'all'}:${emp.id}`;
+        const att = state.attendance[attKey] || { lwp: 0, lwop: 0, otHours: 0 };
+        const dailyRate = Number(emp.dailyRate) || 660;
+        const otRate = Number(emp.otRate) || 102;
+        const lwopDeduction = +(dailyRate * (Number(att.lwop) || 0)).toFixed(2);
+        const otPay = +(otRate * (Number(att.otHours) || 0)).toFixed(2);
+        const basePay = Math.max(0, (Number(emp.basicSalary) || dailyRate * 26) - lwopDeduction);
+        const allowance = Number(emp.allowance) || 0;
+
+        const completedBookings = getCompletedBookingsForEmployee(emp.id, periodId);
+        const syncedComm = completedBookings.reduce(
+          (sum, b) => sum + (Number(b.price) || 0) * (FIXED_COMMISSION_RATE / 100),
+          0
+        );
+        const adjs = getAdjustmentsForEmployee(emp.id, periodId);
+        const adjTotal = adjs.reduce((sum, a) => sum + (Number(a.amount) || 0), 0);
+
+        const grossPay = +(basePay + otPay + allowance + syncedComm + adjTotal).toFixed(2);
+        const sss = computeSSS(basePay);
+        const philHealth = computePhilHealth(basePay);
+        const pagIbig = computePagIbig(basePay);
+        const statutoryTotal = +(sss + philHealth + pagIbig).toFixed(2);
+        const taxableIncome = Math.max(0, basePay + otPay + syncedComm - statutoryTotal);
+        const withholdingTax = computeWithholdingTax(taxableIncome);
+        const netPay = +(grossPay - statutoryTotal - withholdingTax).toFixed(2);
+
+        return {
+          att,
+          lwopDeduction,
+          otPay,
+          basePay,
+          allowance,
+          completedBookings,
+          syncedComm,
+          adjs,
+          adjTotal,
+          grossPay,
+          sss,
+          philHealth,
+          pagIbig,
+          statutoryTotal,
+          withholdingTax,
+          netPay,
+        };
+      }
+
+      function applyViewMode() {
+        const workspace = document.getElementById('workspace');
+        const appCustomer = document.getElementById('app-customer');
+        const appBooking = document.getElementById('app-booking');
+        const appPayroll = document.getElementById('app-payroll');
+        const switcher = document.getElementById('mode-switcher');
+        const pill = document.getElementById('standalone-pill');
+        const payrollGate = document.getElementById('payroll-admin-gate');
+        const payrollList = document.getElementById('payroll-list');
+        const payrollControls = document.getElementById('payroll-controls');
+        const adminBtn = document.getElementById('btn-admin-toggle');
+        const openTabsBtn = document.getElementById('btn-open-tabs');
+        const bizName = (state.business?.name || 'Vitality Massage and Spa').trim() || 'Vitality Massage and Spa';
+        const unlocked = isAdminUnlocked();
+        const isCustomerView = standaloneApp === 'customer' || (!standaloneApp && viewMode === 'customer');
+
+        document.getElementById('header-biz-name').textContent = bizName;
+        adminBtn.textContent = unlocked ? 'Lock Admin' : 'Admin Unlock';
+        openTabsBtn.classList.toggle('hidden', isCustomerView);
+        adminBtn.classList.toggle('hidden', isCustomerView);
+
+        if (standaloneApp) {
+          const labelMap = {
+            customer: `${bizName} — Customer Booking`,
+            booking: `${bizName} — Booking System`,
+            payroll: `${bizName} — Payroll & Records`,
+          };
+          pill.textContent = labelMap[standaloneApp];
+          pill.classList.remove('hidden');
+        } else {
+          pill.classList.add('hidden');
+        }
+        switcher.classList.toggle('hidden', Boolean(standaloneApp));
+
+        workspace.classList.remove('lg:grid-cols-2');
+        appCustomer.classList.add('hidden');
+        appBooking.classList.add('hidden');
+        appPayroll.classList.add('hidden');
+
+        if (standaloneApp === 'customer') {
+          appCustomer.classList.remove('hidden');
+        } else if (standaloneApp === 'payroll') {
+          appPayroll.classList.remove('hidden');
+        } else if (standaloneApp === 'booking') {
+          appBooking.classList.remove('hidden');
+        } else if (viewMode === 'customer') {
+          appCustomer.classList.remove('hidden');
+        } else if (viewMode === 'booking') {
+          appBooking.classList.remove('hidden');
+        } else if (viewMode === 'payroll') {
+          appPayroll.classList.remove('hidden');
+        } else if (viewMode === 'split') {
+          if (unlocked) {
+            workspace.classList.add('lg:grid-cols-2');
+            appBooking.classList.remove('hidden');
+            appPayroll.classList.remove('hidden');
+          } else {
+            appCustomer.classList.remove('hidden');
+          }
+        }
+
+        const showGate = !unlocked && (standaloneApp === 'payroll' || viewMode === 'payroll');
+        payrollGate.classList.toggle('hidden', !showGate);
+        payrollList.classList.toggle('hidden', showGate || !unlocked);
+        payrollControls.classList.toggle('hidden', !unlocked);
+
+        document.querySelectorAll('.mode-btn').forEach((btn) => {
+          const isPayrollBtn = btn.dataset.mode === 'payroll';
+          const isHiddenInCustomer = isCustomerView && (btn.dataset.mode === 'split' || btn.dataset.mode === 'booking');
+          btn.classList.toggle('hidden', (isPayrollBtn && !unlocked) || isHiddenInCustomer);
+          const active = btn.dataset.mode === viewMode;
+          btn.className = `mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+            (isPayrollBtn && !unlocked) || isHiddenInCustomer ? 'hidden ' : ''
+          }${active ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`;
+        });
+      }
+
+      function renderSelects() {
+        const empSelect = document.getElementById('booking-employee');
+        const adjEmpSelect = document.getElementById('adj-employee');
+        const attEmpSelect = document.getElementById('att-employee');
+        const filterEmpSelect = document.getElementById('booking-emp-filter');
+        const periodSelect = document.getElementById('active-period-select');
+        const bookingPeriodSelect = document.getElementById('booking-period');
+        const filterPeriodSelect = document.getElementById('booking-period-filter');
+        const serviceSelect = document.getElementById('booking-service-select');
+
+        const empOptions = state.employees.length
+          ? state.employees.map((e) => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name)} (${escapeHtml(e.role)} • ${FIXED_COMMISSION_RATE}%)</option>`).join('')
+          : '<option value="">No employees yet</option>';
+        empSelect.innerHTML = empOptions;
+        adjEmpSelect.innerHTML = empOptions;
+        attEmpSelect.innerHTML = empOptions;
+
+        filterEmpSelect.innerHTML = '<option value="ALL">All Employees</option>' +
+          state.employees.map((e) => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name)}</option>`).join('');
+
+        const periodOptions = state.payPeriods.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.label)}</option>`).join('');
+        periodSelect.innerHTML = periodOptions;
+        periodSelect.value = state.activePeriodId;
+        bookingPeriodSelect.innerHTML = '<option value="">No Period</option>' + periodOptions;
+        filterPeriodSelect.innerHTML = '<option value="ALL">All Periods</option>' + periodOptions;
+
+        serviceSelect.innerHTML =
+          '<option value="">-- Custom Service --</option>' +
+          state.services.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} (${peso(s.price)} • ${FIXED_COMMISSION_RATE}%)</option>`).join('');
+      }
+
+      function renderServices() {
+        const container = document.getElementById('services-list');
+        if (!state.services.length) {
+          container.innerHTML = '<div class="p-3 text-slate-400">No services configured.</div>';
+          return;
+        }
+        container.innerHTML = state.services.map((s) => `
+          <div class="px-3 py-2 flex items-center justify-between gap-2">
+            <div>
+              <span class="font-semibold text-slate-900">${escapeHtml(s.name)}</span>
+              <span class="text-slate-500 ml-2 tabular-nums">${peso(s.price)} • ${FIXED_COMMISSION_RATE}% fixed comm.</span>
+            </div>
+            <button type="button" data-del-srv="${escapeHtml(s.id)}" class="text-rose-600 hover:underline text-[11px]">Delete</button>
+          </div>
+        `).join('');
+      }
+
+      function renderBookings() {
+        const completedAll = state.bookings.filter((b) => b.status === 'Completed');
+        const totalRev = completedAll.reduce((s, b) => s + Number(b.price || 0), 0);
+        const totalComm = completedAll.reduce((s, b) => s + Number(b.price || 0) * (FIXED_COMMISSION_RATE / 100), 0);
+        const openCount = state.bookings.filter((b) => b.status === 'Pending' || b.status === 'Confirmed').length;
+
+        document.getElementById('kpi-rev').textContent = peso(totalRev);
+        document.getElementById('kpi-comm').textContent = peso(totalComm);
+        document.getElementById('kpi-open').textContent = String(openCount);
+        document.getElementById('kpi-done').textContent = String(completedAll.length);
+
+        const empFilter = document.getElementById('booking-emp-filter').value || 'ALL';
+        const periodFilter = document.getElementById('booking-period-filter').value || 'ALL';
+        const statusFilter = document.getElementById('booking-status-filter').value || 'ALL';
+        const empMap = Object.fromEntries(state.employees.map((e) => [e.id, e]));
+
+        const filtered = state.bookings.filter((b) => {
+          if (empFilter !== 'ALL' && b.employeeId !== empFilter) return false;
+          if (periodFilter !== 'ALL' && (b.periodId || '') !== periodFilter) return false;
+          if (statusFilter !== 'ALL' && b.status !== statusFilter) return false;
+          return true;
+        });
+
+        const tbody = document.getElementById('bookings-tbody');
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">No bookings match the current filter.</td></tr>';
+        } else {
+          tbody.innerHTML = filtered.map((b) => {
+            const commAmt = Number(b.price || 0) * (FIXED_COMMISSION_RATE / 100);
+            const empName = empMap[b.employeeId]?.name || 'Unassigned';
+            const badgeMap = {
+              Pending: 'bg-amber-50 text-amber-700 border-amber-200',
+              Confirmed: 'bg-sky-50 text-sky-700 border-sky-200',
+              Completed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+              Cancelled: 'bg-rose-50 text-rose-700 border-rose-200',
+            };
+            return `
+              <tr class="hover:bg-slate-50/80">
+                <td class="py-2.5 px-4">
+                  <div class="font-semibold text-slate-900">${escapeHtml(b.customer)}</div>
+                  <div class="text-[11px] text-slate-500">${escapeHtml(b.service)} • <span class="tabular-nums">${escapeHtml((b.datetime || '').replace('T', ' '))}</span></div>
+                </td>
+                <td class="py-2.5 px-3 text-slate-700 font-medium">${escapeHtml(empName)}</td>
+                <td class="py-2.5 px-3 text-right font-semibold tabular-nums">${peso(b.price)}</td>
+                <td class="py-2.5 px-3 text-right tabular-nums">
+                  <div class="font-semibold text-indigo-600">${peso(commAmt)}</div>
+                  <div class="text-[10px] text-slate-400">${FIXED_COMMISSION_RATE}%</div>
+                </td>
+                <td class="py-2.5 px-3">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${badgeMap[b.status] || 'bg-slate-100 text-slate-700'}">${escapeHtml(b.status)}</span>
+                </td>
+                <td class="py-2.5 px-4 text-right whitespace-nowrap space-x-1">
+                  ${b.status !== 'Completed' ? `<button type="button" data-complete="${escapeHtml(b.id)}" class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-semibold text-[11px]">Complete</button>` : ''}
+                  <button type="button" data-edit-booking="${escapeHtml(b.id)}" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-[11px]">Edit</button>
+                  <button type="button" data-del-booking="${escapeHtml(b.id)}" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 text-[11px]">Del</button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        const logEl = document.getElementById('sync-log-body');
+        logEl.innerHTML = state.syncLog.length
+          ? state.syncLog.slice(0, 8).map((l) => `<div>[${escapeHtml(l.ts)}] ${escapeHtml(l.type)}: ${escapeHtml(l.message)}</div>`).join('')
+          : '<div class="text-slate-400">No sync events yet.</div>';
+      }
+
+      function renderPayroll() {
+        const list = document.getElementById('payroll-list');
+        if (!isAdminUnlocked()) {
+          list.innerHTML = '';
+          return;
+        }
+
+        const periodId = state.activePeriodId;
+        if (!state.employees.length) {
+          list.innerHTML = '<div class="py-10 text-center text-xs text-slate-400">No employees yet. Click "+ Employee" to add a therapist or staff member.</div>';
+          return;
+        }
+
+        list.innerHTML = state.employees.map((emp) => {
+          const p = computePayroll(emp, periodId);
+          return `
+            <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/50 space-y-2.5 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="font-bold text-slate-900">${escapeHtml(emp.name)}</div>
+                  <div class="text-[11px] text-slate-500">${escapeHtml(emp.role)} • ${peso(emp.dailyRate || 660)}/day • ${peso(emp.otRate || 102)}/hr OT • ${FIXED_COMMISSION_RATE}% fixed comm.</div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-payslip="${escapeHtml(emp.id)}" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 font-semibold text-[11px]">Payslip</button>
+                  <button type="button" data-edit-emp="${escapeHtml(emp.id)}" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[11px]">Edit</button>
+                  <button type="button" data-del-emp="${escapeHtml(emp.id)}" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 text-[11px]">Del</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 tabular-nums">
+                <div class="bg-white rounded-lg p-2 border border-slate-200/80">
+                  <div class="text-[10px] text-slate-400">Base (after LWOP)</div>
+                  <div class="font-bold text-slate-800">${peso(p.basePay)}</div>
+                  <div class="text-[10px] text-slate-500">LWP: ${p.att.lwp || 0}d • LWOP: ${p.att.lwop || 0}d</div>
+                </div>
+                <div class="bg-white rounded-lg p-2 border border-slate-200/80">
+                  <div class="text-[10px] text-slate-400">OT + 5% Comm</div>
+                  <div class="font-bold text-indigo-600">${peso(p.otPay + p.syncedComm)}</div>
+                  <div class="text-[10px] text-slate-500">OT: ${p.att.otHours || 0}h • Comm: ${peso(p.syncedComm)}</div>
+                </div>
+                <div class="bg-white rounded-lg p-2 border border-slate-200/80">
+                  <div class="text-[10px] text-slate-400">PH Deductions + Tax</div>
+                  <div class="font-bold text-rose-600">-${peso(p.statutoryTotal + p.withholdingTax)}</div>
+                  <div class="text-[10px] text-slate-500">SSS/PH/PI/Tax</div>
+                </div>
+                <div class="bg-white rounded-lg p-2 border border-emerald-200">
+                  <div class="text-[10px] text-emerald-700 font-semibold">Net Pay</div>
+                  <div class="font-extrabold text-emerald-700 text-sm">${peso(p.netPay)}</div>
+                  <div class="text-[10px] text-slate-500">Gross: ${peso(p.grossPay)}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderCustomerView() {
+        const listEl = document.getElementById('cust-services-list');
+        const totalEl = document.getElementById('cust-total-price');
+        const apptEl = document.getElementById('cust-appointments-list');
+        const dtInput = document.getElementById('cust-datetime');
+
+        if (dtInput && !dtInput.value) {
+          const now = new Date();
+          now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+          dtInput.value = now.toISOString().slice(0, 16);
+        }
+
+        if (!state.services.length) {
+          listEl.innerHTML = '<div class="p-3 text-slate-400">No services available yet.</div>';
+        } else {
+          listEl.innerHTML = state.services.map((s) => `
+            <label class="flex items-center justify-between gap-3 px-3.5 py-2.5 cursor-pointer hover:bg-white transition">
+              <span class="flex items-center gap-2.5">
+                <input type="checkbox" class="cust-srv-check rounded border-slate-300 text-emerald-600" data-srv-id="${escapeHtml(s.id)}" data-price="${Number(s.price) || 0}" />
+                <span class="font-medium text-slate-800">${escapeHtml(s.name)}</span>
+              </span>
+              <span class="font-semibold text-slate-900 tabular-nums">${peso(s.price)}</span>
+            </label>
+          `).join('');
+        }
+
+        const updateCustomerTotal = () => {
+          const checked = [...document.querySelectorAll('.cust-srv-check:checked')];
+          const sum = checked.reduce((acc, el) => acc + (Number(el.dataset.price) || 0), 0);
+          totalEl.textContent = `Total: ${peso(sum)}`;
+        };
+        listEl.querySelectorAll('.cust-srv-check').forEach((cb) => cb.addEventListener('change', updateCustomerTotal));
+        updateCustomerTotal();
+
+        const upcoming = state.bookings.slice(0, 6);
+        apptEl.innerHTML = upcoming.length
+          ? upcoming.map((b) => `
+              <div class="bg-white border border-slate-200 rounded-xl px-3.5 py-2 flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-semibold text-slate-900">${escapeHtml(b.service)}</div>
+                  <div class="text-[11px] text-slate-500">${escapeHtml(b.customer)} • <span class="tabular-nums">${escapeHtml((b.datetime || '').replace('T', ' '))}</span></div>
+                </div>
+                <div class="text-right tabular-nums">
+                  <div class="font-bold text-slate-900">${peso(b.price)}</div>
+                  <div class="text-[10px] text-slate-500">${escapeHtml(b.status)}</div>
+                </div>
+              </div>
+            `).join('')
+          : '<div class="text-slate-400">No appointments booked yet.</div>';
+      }
+
+      function renderAll() {
+        applyViewMode();
+        renderSelects();
+        renderCustomerView();
+        renderServices();
+        renderBookings();
+        renderPayroll();
+      }
+      document.getElementById('customer-booking-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const checked = [...document.querySelectorAll('.cust-srv-check:checked')];
+        if (!checked.length) {
+          return showToast('Please select at least one service.', 'error');
+        }
+        const selectedServices = checked
+          .map((cb) => state.services.find((s) => s.id === cb.dataset.srvId))
+          .filter(Boolean);
+        const totalPrice = selectedServices.reduce((sum, s) => sum + (Number(s.price) || 0), 0);
+        const serviceNames = selectedServices.map((s) => s.name).join(', ');
+        const customerName = document.getElementById('cust-name').value.trim();
+        const datetimeVal = document.getElementById('cust-datetime').value;
+
+        const record = {
+          id: 'bk-' + Date.now(),
+          customer: customerName,
+          service: serviceNames,
+          price: totalPrice,
+          datetime: datetimeVal,
+          employeeId: state.employees[0]?.id || '',
+          commRate: FIXED_COMMISSION_RATE,
+          periodId: state.activePeriodId || null,
+          status: 'Pending',
+        };
+        state.bookings.unshift(record);
+        appendSyncLog('CUSTOMER_BOOKING', `${customerName} booked ${serviceNames} (${peso(totalPrice)})`, { id: record.id });
+        saveState('BOOKING_SYNC', { id: record.id });
+        document.getElementById('cust-booking-status').textContent = `Booked ${serviceNames} for ${datetimeVal.replace('T', ' ')} (${peso(totalPrice)}).`;
+        e.target.reset();
+        renderAll();
+        showToast('Appointment booked!', 'success');
+      });
+
+      // Service events
+      document.getElementById('btn-toggle-services').addEventListener('click', () => {
+        document.getElementById('services-panel').classList.toggle('hidden');
+      });
+      document.getElementById('service-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const record = {
+          id: 'srv-' + Date.now(),
+          name: document.getElementById('service-name').value.trim(),
+          price: Number(document.getElementById('service-price').value) || 0,
+          commRate: FIXED_COMMISSION_RATE,
+        };
+        state.services.push(record);
+        saveState('SERVICE_SAVED', record);
+        e.target.reset();
+        renderAll();
+        showToast('Service saved.', 'success');
+      });
+      document.getElementById('services-list').addEventListener('click', (e) => {
+        const id = e.target.dataset.delSrv;
+        if (!id) return;
+        state.services = state.services.filter((s) => s.id !== id);
+        saveState('SERVICE_DELETED', { id });
+        renderAll();
+      });
+
+      // Booking events
+      const bookingFormPanel = document.getElementById('booking-form-panel');
+      const bookingForm = document.getElementById('booking-form');
+
+      document.getElementById('btn-new-booking').addEventListener('click', () => {
+        bookingForm.reset();
+        document.getElementById('booking-id').value = '';
+        document.getElementById('booking-comm-rate').value = FIXED_COMMISSION_RATE;
+        if (state.employees[0]) document.getElementById('booking-employee').value = state.employees[0].id;
+        if (state.activePeriodId) document.getElementById('booking-period').value = state.activePeriodId;
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        document.getElementById('booking-datetime').value = now.toISOString().slice(0, 16);
+        bookingFormPanel.classList.remove('hidden');
+      });
+
+      document.getElementById('booking-service-select').addEventListener('change', (e) => {
+        const srv = state.services.find((s) => s.id === e.target.value);
+        if (!srv) return;
+        document.getElementById('booking-service').value = srv.name;
+        document.getElementById('booking-price').value = srv.price;
+        document.getElementById('booking-comm-rate').value = FIXED_COMMISSION_RATE;
+      });
+
+      document.getElementById('btn-cancel-booking').addEventListener('click', () => bookingFormPanel.classList.add('hidden'));
+
+      bookingForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('booking-id').value || 'bk-' + Date.now();
+        const record = {
+          id,
+          customer: document.getElementById('booking-customer').value.trim(),
+          service: document.getElementById('booking-service').value.trim(),
+          price: Number(document.getElementById('booking-price').value) || 0,
+          datetime: document.getElementById('booking-datetime').value,
+          employeeId: document.getElementById('booking-employee').value,
+          commRate: FIXED_COMMISSION_RATE,
+          periodId: document.getElementById('booking-period').value || null,
+          status: document.getElementById('booking-status').value,
+        };
+        const idx = state.bookings.findIndex((b) => b.id === id);
+        if (idx >= 0) state.bookings[idx] = record;
+        else state.bookings.unshift(record);
+        const comm = record.price * (FIXED_COMMISSION_RATE / 100);
+        appendSyncLog('BOOKING_SAVED', `${record.customer} (${record.status}) — ${peso(comm)}`, { id });
+        saveState('BOOKING_SYNC', { id });
+        bookingFormPanel.classList.add('hidden');
+        renderAll();
+        showToast('Booking saved & synced.', 'success');
+      });
+
+      document.getElementById('bookings-tbody').addEventListener('click', (e) => {
+        const completeId = e.target.dataset.complete;
+        const editId = e.target.dataset.editBooking;
+        const delId = e.target.dataset.delBooking;
+
+        if (completeId) {
+          const bk = state.bookings.find((b) => b.id === completeId);
+          if (!bk) return;
+          bk.status = 'Completed';
+          bk.commRate = FIXED_COMMISSION_RATE;
+          if (!bk.periodId && state.activePeriodId) bk.periodId = state.activePeriodId;
+          const comm = Number(bk.price || 0) * (FIXED_COMMISSION_RATE / 100);
+          appendSyncLog('COMMISSION_SYNCED', `Completed ${bk.customer} — ${peso(comm)}`, { id: bk.id });
+          saveState('COMMISSION_SYNCED', { id: bk.id });
+          renderAll();
+          showToast(`Completed & synced ${peso(comm)}.`, 'success');
+        } else if (editId) {
+          const bk = state.bookings.find((b) => b.id === editId);
+          if (!bk) return;
+          document.getElementById('booking-id').value = bk.id;
+          document.getElementById('booking-customer').value = bk.customer;
+          document.getElementById('booking-service').value = bk.service;
+          document.getElementById('booking-price').value = bk.price;
+          document.getElementById('booking-datetime').value = bk.datetime;
+          document.getElementById('booking-employee').value = bk.employeeId;
+          document.getElementById('booking-comm-rate').value = FIXED_COMMISSION_RATE;
+          document.getElementById('booking-period').value = bk.periodId || '';
+          document.getElementById('booking-status').value = bk.status;
+          bookingFormPanel.classList.remove('hidden');
+        } else if (delId) {
+          state.bookings = state.bookings.filter((b) => b.id !== delId);
+          appendSyncLog('BOOKING_DELETED', `Deleted ${delId}`, { id: delId });
+          saveState('BOOKING_DELETED', { id: delId });
+          renderAll();
+        }
+      });
+
+      document.getElementById('btn-resync-all').addEventListener('click', () => {
+        const completed = state.bookings.filter((b) => b.status === 'Completed');
+        completed.forEach((b) => { b.commRate = FIXED_COMMISSION_RATE; });
+        appendSyncLog('RESYNC_ALL', `Re-synced ${completed.length} completed bookings.`, {});
+        saveState('RESYNC_ALL', {});
+        renderAll();
+        showToast('Re-synced commissions.', 'success');
+      });
+
+      ['booking-emp-filter', 'booking-period-filter', 'booking-status-filter'].forEach((id) => {
+        document.getElementById(id).addEventListener('change', renderBookings);
+      });
+
+      // Employee & Payroll events
+      const empFormPanel = document.getElementById('emp-form-panel');
+      const empForm = document.getElementById('emp-form');
+      const rolePresetSelect = document.getElementById('emp-role-preset');
+
+      function applyRolePreset(presetKey) {
+        const preset = ROLE_PRESETS[presetKey];
+        if (!preset) return;
+        document.getElementById('emp-role').value = preset.role;
+        document.getElementById('emp-daily-rate').value = preset.dailyRate;
+        document.getElementById('emp-ot-rate').value = preset.otRate;
+        document.getElementById('emp-salary').value = preset.basicSalary;
+      }
+
+      rolePresetSelect.addEventListener('change', () => applyRolePreset(rolePresetSelect.value));
+
+      document.getElementById('btn-new-employee').addEventListener('click', () => {
+        if (!isAdminUnlocked()) return showToast('Unlock Admin PIN first.', 'error');
+        empForm.reset();
+        document.getElementById('emp-id').value = '';
+        document.getElementById('emp-comm').value = FIXED_COMMISSION_RATE;
+        rolePresetSelect.value = 'Therapist';
+        applyRolePreset('Therapist');
+        empFormPanel.classList.remove('hidden');
+      });
+
+      document.getElementById('btn-cancel-employee').addEventListener('click', () => empFormPanel.classList.add('hidden'));
+
+      empForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('emp-id').value || 'emp-' + Date.now();
+        const dailyRate = Number(document.getElementById('emp-daily-rate').value) || 0;
+        const record = {
+          id,
+          name: document.getElementById('emp-name').value.trim(),
+          role: document.getElementById('emp-role').value.trim(),
+          dailyRate,
+          otRate: Number(document.getElementById('emp-ot-rate').value) || 0,
+          basicSalary: Number(document.getElementById('emp-salary').value) || +(dailyRate * 26).toFixed(2),
+          defaultCommRate: FIXED_COMMISSION_RATE,
+          allowance: Number(document.getElementById('emp-allowance').value) || 0,
+          notes: document.getElementById('emp-notes').value.trim(),
+        };
+        const idx = state.employees.findIndex((x) => x.id === id);
+        if (idx >= 0) state.employees[idx] = record;
+        else state.employees.push(record);
+        saveState('EMPLOYEE_SAVED', { id });
+        empFormPanel.classList.add('hidden');
+        renderAll();
+        showToast('Employee saved.', 'success');
+      });
+
+      document.getElementById('att-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const empId = document.getElementById('att-employee').value;
+        if (!empId) return;
+        const key = `${state.activePeriodId || 'all'}:${empId}`;
+        state.attendance[key] = {
+          lwp: Number(document.getElementById('att-lwp').value) || 0,
+          lwop: Number(document.getElementById('att-lwop').value) || 0,
+          otHours: Number(document.getElementById('att-ot').value) || 0,
+        };
+        saveState('ATTENDANCE_SAVED', { empId });
+        renderPayroll();
+        showToast('Attendance saved.', 'success');
+      });
+
+      document.getElementById('adj-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const empId = document.getElementById('adj-employee').value;
+        if (!empId) return;
+        state.adjustments.push({
+          id: 'adj-' + Date.now(),
+          employeeId: empId,
+          periodId: state.activePeriodId || null,
+          label: document.getElementById('adj-label').value.trim(),
+          amount: Number(document.getElementById('adj-amount').value) || 0,
+        });
+        saveState('ADJ_SAVED', { empId });
+        e.target.reset();
+        renderPayroll();
+        showToast('Adjustment added.', 'success');
+      });
+
+      document.getElementById('active-period-select').addEventListener('change', (e) => {
+        state.activePeriodId = e.target.value;
+        saveState('PERIOD_CHANGED', { periodId: state.activePeriodId });
+        renderPayroll();
+      });
+
+      document.getElementById('btn-new-period').addEventListener('click', () => {
+        const label = prompt('Enter pay period label (e.g. 2026-02):');
+        if (!label) return;
+        const id = 'period-' + label.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-');
+        if (!state.payPeriods.some((p) => p.id === id)) {
+          state.payPeriods.unshift({ id, label: label.trim() });
+        }
+        state.activePeriodId = id;
+        saveState('PERIOD_ADDED', { id });
+        renderAll();
+      });
+
+      document.getElementById('payroll-list').addEventListener('click', (e) => {
+        const editId = e.target.dataset.editEmp;
+        const delId = e.target.dataset.delEmp;
+        const payslipId = e.target.dataset.payslip;
+
+        if (editId) {
+          const emp = state.employees.find((x) => x.id === editId);
+          if (!emp) return;
+          document.getElementById('emp-id').value = emp.id;
+          document.getElementById('emp-name').value = emp.name;
+          rolePresetSelect.value = ROLE_PRESETS[emp.role] ? emp.role : 'Custom';
+          document.getElementById('emp-role').value = emp.role;
+          document.getElementById('emp-daily-rate').value = emp.dailyRate ?? 660;
+          document.getElementById('emp-ot-rate').value = emp.otRate ?? 102;
+          document.getElementById('emp-salary').value = emp.basicSalary ?? 17160;
+          document.getElementById('emp-comm').value = FIXED_COMMISSION_RATE;
+          document.getElementById('emp-allowance').value = emp.allowance || 0;
+          document.getElementById('emp-notes').value = emp.notes || '';
+          empFormPanel.classList.remove('hidden');
+        } else if (delId) {
+          state.employees = state.employees.filter((x) => x.id !== delId);
+          saveState('EMPLOYEE_DELETED', { id: delId });
+          renderAll();
+        } else if (payslipId) {
+          const emp = state.employees.find((x) => x.id === payslipId);
+          if (!emp) return;
+          const p = computePayroll(emp, state.activePeriodId);
+          document.getElementById('print-area').innerHTML = `
+            <div class="border-b pb-2 flex justify-between">
+              <div>
+                <div class="font-extrabold text-base">${escapeHtml(state.business.name)}</div>
+                <div class="text-slate-500">Payslip — ${escapeHtml(emp.name)} (${escapeHtml(emp.role)})</div>
+              </div>
+              <div class="text-right text-slate-500">Period: ${escapeHtml(state.activePeriodId)}</div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 tabular-nums">
+              <div>Base Salary (after LWOP): <strong>${peso(p.basePay)}</strong></div>
+              <div>LWOP Deduction: <strong>-${peso(p.lwopDeduction)}</strong></div>
+              <div>OT Pay (${p.att.otHours || 0}h): <strong>${peso(p.otPay)}</strong></div>
+              <div>Commission (5%): <strong>${peso(p.syncedComm)}</strong></div>
+              <div>Allowance: <strong>${peso(p.allowance)}</strong></div>
+              <div>Adjustments: <strong>${peso(p.adjTotal)}</strong></div>
+              <div>SSS: <strong>-${peso(p.sss)}</strong></div>
+              <div>PhilHealth: <strong>-${peso(p.philHealth)}</strong></div>
+              <div>Pag-IBIG: <strong>-${peso(p.pagIbig)}</strong></div>
+              <div>Withholding Tax: <strong>-${peso(p.withholdingTax)}</strong></div>
+            </div>
+            <div class="border-t pt-2 flex justify-between text-sm font-extrabold text-emerald-700">
+              <span>NET PAY</span>
+              <span class="tabular-nums">${peso(p.netPay)}</span>
+            </div>
+          `;
+          document.getElementById('payslip-modal').classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btn-print-payslip').addEventListener('click', () => window.print());
+      document.getElementById('btn-close-payslip').addEventListener('click', () => document.getElementById('payslip-modal').classList.add('hidden'));
+
+      // Admin PIN & Tabs
+      document.getElementById('admin-pin-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = document.getElementById('admin-pin-input').value.trim();
+        if (entered === getAdminPin()) {
+          try { sessionStorage.setItem(ADMIN_SESSION_KEY, '1'); } catch {}
+          document.getElementById('admin-pin-input').value = '';
+          viewMode = standaloneApp === 'booking' ? 'booking' : 'split';
+          renderAll();
+          showToast('Admin access unlocked.', 'success');
+        } else {
+          showToast('Incorrect Admin PIN.', 'error');
+        }
+      });
+
+      document.getElementById('btn-admin-toggle').addEventListener('click', () => {
+        if (isAdminUnlocked()) {
+          try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch {}
+          viewMode = 'booking';
+          renderAll();
+          showToast('Admin locked.', 'info');
+        } else {
+          viewMode = 'payroll';
+          renderAll();
+        }
+      });
+
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (standaloneApp) return;
+          if (btn.dataset.mode === 'payroll' && !isAdminUnlocked()) {
+            return showToast('Unlock Admin PIN to view Payroll.', 'error');
+          }
+          viewMode = btn.dataset.mode;
+          applyViewMode();
+        });
+      });
+
+      document.getElementById('btn-open-tabs').addEventListener('click', () => {
+        const baseUrl = window.location.href.split('#')[0].split('?')[0];
+        window.open(`${baseUrl}?app=customer`, '_blank', 'noopener');
+        window.open(`${baseUrl}?app=payroll&role=admin`, '_blank', 'noopener');
+        showToast('Opened Customer & Admin Payroll tabs.', 'success');
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
