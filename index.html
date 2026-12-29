@@ -1354,12 +1354,25 @@
       document.getElementById('btn-admin-toggle').addEventListener('click', () => {
         if (isAdminUnlocked()) {
           removeStorage(window.sessionStorage, ADMIN_SESSION_KEY);
-          viewMode = 'booking';
+          if (hasAdminUrlFlag()) {
+            const url = new URL(window.location.href);
+            url.searchParams.delete('role');
+            if (window.location.hash) {
+              url.hash = window.location.hash.replace(/#?&?role=admin/i, '');
+            }
+            window.history.replaceState({}, '', url.toString());
+          }
+          viewMode = standaloneApp === 'customer' ? 'customer' : 'booking';
           renderAll();
           showToast('Admin locked.', 'info');
         } else {
           viewMode = 'payroll';
           renderAll();
+          const pinInput = document.getElementById('admin-pin-input');
+          if (pinInput) {
+            pinInput.focus();
+            showToast('Enter Admin PIN to unlock.', 'info');
+          }
         }
       });
 
